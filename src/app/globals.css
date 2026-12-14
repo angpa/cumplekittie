@@ -10,6 +10,10 @@
   --coral-muted: #e7d3dc;
 }
 
+html {
+  font-size: 17px;
+}
+
 body {
   font-family: "Jost", system-ui, -apple-system, sans-serif;
   background: linear-gradient(

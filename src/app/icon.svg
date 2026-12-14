@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="18" fill="#2b1b2e"/>
+  <!-- Ears -->
+  <path d="M14 27L17 11L29 21Z" fill="#ff9fc9"/>
+  <path d="M50 27L47 11L35 21Z" fill="#ff9fc9"/>
+  <path d="M17.2 24.5L19 15L26 21.5Z" fill="#ff7aa8"/>
+  <path d="M46.8 24.5L45 15L38 21.5Z" fill="#ff7aa8"/>
+  <!-- Head -->
+  <ellipse cx="32" cy="36" rx="20" ry="17" fill="#ff9fc9"/>
+  <!-- Eyes -->
+  <circle cx="24" cy="34" r="2.6" fill="#231526"/>
+  <circle cx="40" cy="34" r="2.6" fill="#231526"/>
+  <circle cx="24.9" cy="33.1" r="0.9" fill="#fff3eb"/>
+  <circle cx="40.9" cy="33.1" r="0.9" fill="#fff3eb"/>
+  <!-- Nose & Mouth -->
+  <path d="M30 38.5H34L32 41Z" fill="#d94f82"/>
+  <path d="M28.5 42.5C29.8 44 31.2 43.8 32 41.8C32.8 43.8 34.2 44 35.5 42.5" stroke="#231526" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Whiskers -->
+  <path d="M10 35L19 36.5M10 40L19 39.5M54 35L45 36.5M54 40L45 39.5" stroke="#231526" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+</svg>

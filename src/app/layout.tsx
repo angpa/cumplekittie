@@ -1,10 +1,48 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+const SITE_URL =
+  "https://cumplekittie-boyharsher-691507562206.us-central1.run.app";
+
 export const metadata: Metadata = {
-  title: "Cumple de Anabella 2026 · Kittie",
+  metadataBase: new URL(SITE_URL),
+  title: "Cumple de Anabella 2026 · Kittie 🐾",
   description:
-    "19 de Diciembre · 22hs · Cumpleaños de Anabella (Kittie) 2026.",
+    "19 de Diciembre · 22:00 hs · Av. Santa Fe 2982, 5° I. Menos palabras, más fiesta: Boy Harsher, Depeche Mode, visuales, comida vegana y 5 michis anfitriones.",
+  keywords: [
+    "Cumple Anabella",
+    "Kittie 2026",
+    "Invitación",
+    "Fiesta",
+    "Palermo",
+    "Boy Harsher",
+    "Depeche Mode",
+  ],
+  authors: [{ name: "Anabella (Kittie)" }],
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
+  openGraph: {
+    title: "Cumple de Anabella 2026 · Kittie 🐾",
+    description:
+      "19 de Diciembre · 22:00 hs · Av. Santa Fe 2982, 5° I. Menos palabras, más fiesta: música para bailar, visuales, comida vegana y 5 michis en la isla.",
+    url: SITE_URL,
+    siteName: "Cumple Kittie 2026",
+    locale: "es_AR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Cumple de Anabella 2026 · Kittie 🐾",
+    description:
+      "19 de Diciembre · 22:00 hs · Av. Santa Fe 2982, 5° I. Menos palabras, más fiesta 🐾✨",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2b1b2e",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({

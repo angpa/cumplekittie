@@ -203,7 +203,7 @@ export default function CumpleAnabellaCoralIsland() {
                     más fiesta
                   </span>
                 </h1>
-                <div className="space-y-3 text-sm sm:text-base text-[#fff3eb]/95 font-light leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+                <div className="space-y-3 text-base sm:text-[1.1rem] text-[#fff3eb]/95 font-light leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                   <p>
                     El 19 de diciembre a las 22hs festejamos el cumple de{" "}
                     <strong className="font-medium text-white">Anabella</strong>{" "}
@@ -228,7 +228,7 @@ export default function CumpleAnabellaCoralIsland() {
                     onClick={nextSlide}
                     className="text-xs uppercase tracking-[0.18em] text-[#ff9fc9] hover:underline underline-offset-4 cursor-pointer"
                   >
-                    Qué hay
+                    Qué hay?
                   </button>
                 </div>
               </section>
@@ -248,7 +248,7 @@ export default function CumpleAnabellaCoralIsland() {
                     Anabella
                   </span>
                 </h2>
-                <ul className="space-y-2.5 text-sm sm:text-base text-[#fff3eb]/95 font-light leading-relaxed bg-[#231526]/45 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
+                <ul className="space-y-2.5 text-base sm:text-[1.08rem] text-[#fff3eb]/95 font-light leading-relaxed bg-[#231526]/45 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
                   <li>✨ Comida vegana &amp; traé lo que quieras tomar</li>
                   <li>💿 Boy Harsher, Depeche Mode, And One &amp; 70s/80s/90s</li>
                   <li>🎥 Proyector con visuales &amp; caño habilitado</li>
@@ -278,7 +278,7 @@ export default function CumpleAnabellaCoralIsland() {
                     brindar juntxs
                   </span>
                 </h2>
-                <p className="text-sm text-[#e7d3dc]/95 drop-shadow">
+                <p className="text-base text-[#e7d3dc]/95 drop-shadow">
                   19 de Diciembre · 22hs ·{" "}
                   <a
                     href="https://maps.app.goo.gl/oVCjMs8xKNxmVFd58"
