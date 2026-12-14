@@ -1,46 +1,147 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Scraped Lana Del Rey Era Palettes:
+ * 1. born-to-die: #F3EDE2 paper cream, #990000 Hollywood red, #6FA8DC sky blue, #242222 noir ink
+ * 2. calico (from lanadelrey.com): #4D0A0A burgundy, #ECD3B9 vintage cream, #D79F9F dusty rose, #6C2323 crimson
+ * 3. ultraviolence: #0E0F10 monochrome noir, #BCBCBC fog grey, #6F8182 slate blue, #313E3F faded denim
+ */
+:root,
+[data-era="born-to-die"] {
+  --era-bg: #f3ede2;
+  --era-surface: #fbf7ef;
+  --era-surface-alt: #e6dccb;
+  --era-ink: #1e1b1b;
+  --era-muted: #5a4e49;
+  --era-accent: #990000;
+  --era-accent-ink: #ffffff;
+  --era-accent-2: #6fa8dc;
+  --era-border: rgba(30, 27, 27, 0.22);
+  --era-pill-bg: rgba(153, 0, 0, 0.08);
+  --era-hero-wash: linear-gradient(135deg, rgba(160, 192, 221, 0.35), rgba(243, 237, 226, 0.92));
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+[data-era="calico"] {
+  --era-bg: #4d0a0a;
+  --era-surface: #3b0707;
+  --era-surface-alt: #6c2323;
+  --era-ink: #ecd3b9;
+  --era-muted: #d79f9f;
+  --era-accent: #ecd3b9;
+  --era-accent-ink: #3b0707;
+  --era-accent-2: #d79f9f;
+  --era-border: rgba(236, 211, 185, 0.28);
+  --era-pill-bg: rgba(236, 211, 185, 0.12);
+  --era-hero-wash: linear-gradient(135deg, rgba(77, 10, 10, 0.85), rgba(108, 35, 35, 0.55));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+[data-era="ultraviolence"] {
+  --era-bg: #0f1112;
+  --era-surface: #181b1c;
+  --era-surface-alt: #242a2b;
+  --era-ink: #ececec;
+  --era-muted: #a8b5b6;
+  --era-accent: #a0c0dd;
+  --era-accent-ink: #0f1112;
+  --era-accent-2: #6f8182;
+  --era-border: rgba(188, 188, 188, 0.24);
+  --era-pill-bg: rgba(111, 129, 130, 0.18);
+  --era-hero-wash: linear-gradient(135deg, rgba(15, 17, 18, 0.92), rgba(49, 62, 63, 0.55));
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--era-bg);
+  color: var(--era-ink);
+  font-family: var(--font-baskerville), Georgia, serif;
+  transition: background-color 0.45s ease, color 0.35s ease;
 }
 
-.bg-stars {
-  background-image:
-    radial-gradient(1px 1px at 10% 20%, rgba(255, 255, 255, 0.7) 0, transparent 40%),
-    radial-gradient(1px 1px at 80% 0%, rgba(255, 255, 255, 0.5) 0, transparent 40%),
-    radial-gradient(1px 1px at 0% 50%, rgba(255, 255, 255, 0.45) 0, transparent 40%),
-    radial-gradient(1px 1px at 50% 100%, rgba(255, 255, 255, 0.55) 0, transparent 40%);
-  background-size: cover;
-  opacity: 0.75;
-  animation: starsMove 40s linear infinite;
+.font-steelfish {
+  font-family: var(--font-steelfish), "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-@keyframes starsMove {
+.font-baskerville {
+  font-family: var(--font-baskerville), Georgia, serif;
+}
+
+.font-script {
+  font-family: var(--font-script), cursive;
+}
+
+.font-typewriter {
+  font-family: var(--font-typewriter), "Courier New", monospace;
+}
+
+/* Authentic 35mm Analog Film Grain */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.055'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* Scraped Polaroid Frame Aesthetic */
+.polaroid-card {
+  background: #fdfbf7;
+  color: #242222;
+  padding: 14px 14px 44px 14px;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.polaroid-card:hover {
+  transform: rotate(0deg) scale(1.025) !important;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
+  z-index: 20;
+}
+
+.polaroid-photo {
+  filter: contrast(1.06) sepia(0.14) saturate(0.95);
+}
+
+[data-era="ultraviolence"] .polaroid-photo,
+[data-era="ultraviolence"] .era-photo {
+  filter: grayscale(0.92) contrast(1.18) brightness(0.94);
+}
+
+[data-era="calico"] .era-photo {
+  filter: sepia(0.22) contrast(1.08) saturate(1.05);
+}
+
+/* Vinyl spin & ticker animations gated on reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .vinyl-spin {
+    animation: spinSlow 11s linear infinite;
+  }
+
+  .ticker-track {
+    animation: tickerSlide 28s linear infinite;
+  }
+}
+
+.ticker-paused {
+  animation-play-state: paused !important;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tickerSlide {
   from {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-80px, -80px, 0);
+    transform: translate3d(-50%, 0, 0);
   }
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--era-accent);
+  outline-offset: 3px;
 }
