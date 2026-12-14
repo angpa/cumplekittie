@@ -65,21 +65,21 @@ const DANCERS: DancerSpec[] = [
   // 0. DJ behind booth (Kittie)
   { id: 0, outX: 0, outZ: -3.45, outRotY: 0, inX: 0, inZ: -3.45, inRotY: 0, phase: 0.0, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "buns", role: "dj" },
   // 1. Front-right dancer (ears + rodete preset in pool)
-  { id: 1, outX: 2.85, outZ: 0.85, outRotY: -1.3, inX: 0.95, inZ: 0.35, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#ff9fc9", hairStyle: "ears_buns", role: "crowd" },
-  // 2..14 Crowd dancers: outside positions -> inside dance floor positions
-  { id: 2, outX: -2.85, outZ: 0.75, outRotY: 1.3, inX: -1.15, inZ: -0.75, inRotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
-  { id: 3, outX: 2.75, outZ: -1.65, outRotY: -0.9, inX: 1.25, inZ: -0.7, inRotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
-  { id: 4, outX: -2.75, outZ: -1.65, outRotY: 0.9, inX: -1.1, inZ: 0.95, inRotY: 0.4, phase: 1.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "bob", role: "crowd" },
-  { id: 5, outX: 3.45, outZ: 0.85, outRotY: -1.4, inX: 1.45, inZ: 0.75, inRotY: -0.8, phase: 2.1, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#422733", hairStyle: "ponytail", role: "crowd" },
-  { id: 6, outX: -1.15, outZ: 3.35, outRotY: 2.8, inX: -0.65, inZ: 1.65, inRotY: 2.6, phase: 2.5, outfit: "latex", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#141215", hairStyle: "buns", role: "crowd" },
-  { id: 7, outX: 1.15, outZ: 3.35, outRotY: -2.8, inX: 0.75, inZ: 1.65, inRotY: -2.5, phase: 2.9, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ffb8cf", hairStyle: "ears", role: "crowd" },
-  { id: 8, outX: 0.0, outZ: 3.45, outRotY: 3.14, inX: 0.0, inZ: 1.95, inRotY: 3.0, phase: 3.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
-  { id: 9, outX: -3.15, outZ: -0.95, outRotY: 1.1, inX: -1.85, inZ: -0.15, inRotY: 0.7, phase: 3.9, outfit: "latex", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ponytail", role: "crowd" },
-  { id: 10, outX: 3.15, outZ: -0.95, outRotY: -1.1, inX: 1.85, inZ: -0.1, inRotY: -0.7, phase: 4.3, outfit: "denim", accent: "#e63973", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
-  { id: 11, outX: 3.15, outZ: 1.55, outRotY: -2.1, inX: 0.0, inZ: -1.55, inRotY: 0.0, phase: 4.8, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
-  { id: 12, outX: -3.15, outZ: 1.55, outRotY: 2.1, inX: -1.65, inZ: 1.25, inRotY: 1.4, phase: 5.2, outfit: "denim", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#1d151b", hairStyle: "ponytail", role: "crowd" },
-  { id: 13, outX: 1.85, outZ: -2.05, outRotY: -0.7, inX: 1.65, inZ: 1.25, inRotY: -1.4, phase: 5.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "bob", role: "crowd" },
-  { id: 14, outX: -1.85, outZ: -2.15, outRotY: 0.7, inX: -0.75, inZ: -1.45, inRotY: 0.3, phase: 6.1, outfit: "latex", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
+  { id: 1, outX: 2.9, outZ: 0.8, outRotY: -1.3, inX: 0.95, inZ: 0.35, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#ff9fc9", hairStyle: "ears_buns", role: "crowd" },
+  // 2..14 Crowd dancers: outside positions (clear of trees/rocks/cats) -> inside dance floor positions
+  { id: 2, outX: -2.9, outZ: 0.8, outRotY: 1.3, inX: -1.15, inZ: -0.75, inRotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
+  { id: 3, outX: 2.6, outZ: -1.35, outRotY: -0.9, inX: 1.25, inZ: -0.7, inRotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 4, outX: -2.35, outZ: -1.75, outRotY: 0.9, inX: -1.1, inZ: 0.95, inRotY: 0.4, phase: 1.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "bob", role: "crowd" },
+  { id: 5, outX: 3.85, outZ: 0.65, outRotY: -1.4, inX: 1.45, inZ: 0.75, inRotY: -0.8, phase: 2.1, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#422733", hairStyle: "ponytail", role: "crowd" },
+  { id: 6, outX: -1.1, outZ: 3.15, outRotY: 2.8, inX: -0.65, inZ: 1.65, inRotY: 2.6, phase: 2.5, outfit: "latex", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#141215", hairStyle: "buns", role: "crowd" },
+  { id: 7, outX: 1.1, outZ: 3.15, outRotY: -2.8, inX: 0.75, inZ: 1.65, inRotY: -2.5, phase: 2.9, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ffb8cf", hairStyle: "ears", role: "crowd" },
+  { id: 8, outX: 0.0, outZ: 3.5, outRotY: 3.14, inX: 0.0, inZ: 1.95, inRotY: 3.0, phase: 3.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
+  { id: 9, outX: -2.8, outZ: -0.1, outRotY: 1.1, inX: -1.85, inZ: -0.15, inRotY: 0.7, phase: 3.9, outfit: "latex", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ponytail", role: "crowd" },
+  { id: 10, outX: 2.8, outZ: -0.15, outRotY: -1.1, inX: 1.85, inZ: -0.1, inRotY: -0.7, phase: 4.3, outfit: "denim", accent: "#e63973", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 11, outX: 1.6, outZ: 3.85, outRotY: -2.1, inX: 0.0, inZ: -1.55, inRotY: 0.0, phase: 4.8, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
+  { id: 12, outX: -1.6, outZ: 3.85, outRotY: 2.1, inX: -1.65, inZ: 1.25, inRotY: 1.4, phase: 5.2, outfit: "denim", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#1d151b", hairStyle: "ponytail", role: "crowd" },
+  { id: 13, outX: 2.05, outZ: -2.05, outRotY: -0.7, inX: 1.65, inZ: 1.25, inRotY: -1.4, phase: 5.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "bob", role: "crowd" },
+  { id: 14, outX: -1.6, outZ: -2.25, outRotY: 0.7, inX: -0.75, inZ: -1.45, inRotY: 0.3, phase: 6.1, outfit: "latex", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
 ];
 
 const MICHIS = [
