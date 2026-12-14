@@ -57,7 +57,8 @@ export default function CumpleAnabellaCoralIsland() {
   };
 
   const handleNombreChange = (val: string) => {
-    setNombre(val);
+    const normalized = val.replace(/\banabella\b/gi, "Anabella");
+    setNombre(normalized);
     if (nombreError) setNombreError(null);
     if (serverError) setServerError(null);
   };
@@ -73,12 +74,14 @@ export default function CumpleAnabellaCoralIsland() {
       return;
     }
 
+    const formattedNombre = nombre.trim().replace(/\banabella\b/gi, "Anabella");
+    setNombre(formattedNombre);
     setLoading(true);
     setServerError(null);
 
     try {
       const formData = new FormData();
-      formData.append("nombre", nombre.trim());
+      formData.append("nombre", formattedNombre);
 
       const result = await submitRSVP(formData);
       if (result.success) {
@@ -92,7 +95,7 @@ export default function CumpleAnabellaCoralIsland() {
             Accept: "application/json",
           },
           body: JSON.stringify({
-            Nombre: nombre.trim(),
+            Nombre: formattedNombre,
             Evento: "Cumple de Anabella 2026",
             _subject: "Confirmación Cumple de Anabella 2026 ✨",
             _cc: "fanabellaf@gmail.com",
@@ -133,23 +136,23 @@ export default function CumpleAnabellaCoralIsland() {
       {/* ========================================================= */}
       {!entered && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#231526]/70 backdrop-blur-md px-6 text-center">
-          <p className="text-[11px] uppercase tracking-[0.34em] text-[#ff9fc9] mb-3">
-            20 DE DICIEMBRE · 22:30 HS
+          <p className="text-xs sm:text-sm uppercase tracking-[0.32em] text-[#ff9fc9] mb-3">
+            19 DE DICIEMBRE · 22HS
           </p>
-          <h1 className="text-4xl sm:text-6xl font-light tracking-tight leading-[1.02] mb-2">
+          <h1 className="text-5xl sm:text-6xl font-light tracking-tight leading-[1.04] mb-2">
             cumple de{" "}
             <span className="block font-semibold text-[#ff9fc9]">
-              anabella 2026
+              Anabella 2026
             </span>
           </h1>
-          <p className="text-sm text-[#e7d3dc]/85 max-w-sm mt-3 mb-8 font-light">
+          <p className="text-base text-[#e7d3dc]/90 max-w-sm mt-3 mb-8 font-light">
             Menos palabras, más fiesta.
           </p>
 
           <button
             type="button"
             onClick={() => enterParty(true)}
-            className="px-9 py-3.5 rounded-full bg-[#ff7aa8] text-[#231526] text-xs font-semibold uppercase tracking-[0.22em] shadow-[0_0_30px_rgba(255,122,168,0.45)] hover:bg-[#ff9fc9] transition-colors cursor-pointer"
+            className="px-9 py-4 rounded-full bg-[#ff7aa8] text-[#231526] text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] shadow-[0_0_30px_rgba(255,122,168,0.45)] hover:bg-[#ff9fc9] transition-colors cursor-pointer"
           >
             ▶ Entrar con música
           </button>
@@ -157,7 +160,7 @@ export default function CumpleAnabellaCoralIsland() {
           <button
             type="button"
             onClick={() => enterParty(false)}
-            className="mt-4 text-[11px] uppercase tracking-[0.2em] text-[#e7d3dc]/70 hover:text-white transition-colors py-1 cursor-pointer"
+            className="mt-4 text-xs uppercase tracking-[0.2em] text-[#e7d3dc]/75 hover:text-white transition-colors py-1 cursor-pointer"
           >
             entrar en silencio
           </button>
@@ -170,8 +173,8 @@ export default function CumpleAnabellaCoralIsland() {
       {entered && (
         <>
           {/* TOP-RIGHT STATUS & MAP LINK */}
-          <header className="fixed top-5 right-6 z-20 flex items-center gap-4 text-[11px] uppercase tracking-[0.22em] text-[#fff3eb]/80 drop-shadow">
-            <span>{`0${slide + 1}/0${TOTAL_SLIDES} · 20 DIC 22:30`}</span>
+          <header className="fixed top-5 right-6 z-20 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-[#fff3eb]/85 drop-shadow">
+            <span>{`0${slide + 1}/0${TOTAL_SLIDES} · 19 DIC 22HS`}</span>
             <a
               href="https://maps.app.goo.gl/oVCjMs8xKNxmVFd58"
               target="_blank"
@@ -183,24 +186,24 @@ export default function CumpleAnabellaCoralIsland() {
           </header>
 
           {/* TOP-LEFT MINIMAL STORY / CARD CONTENT */}
-          <main className="fixed top-14 left-5 right-5 sm:right-auto sm:top-10 sm:left-12 z-20 sm:max-w-sm pointer-events-auto">
+          <main className="fixed top-14 left-5 right-5 sm:right-auto sm:top-10 sm:left-12 z-20 sm:max-w-[26rem] pointer-events-auto">
             {slide === 0 && (
               <section aria-labelledby="slide1-title" className="space-y-4">
-                <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#fff3eb]/75 drop-shadow">
+                <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#fff3eb]/80 drop-shadow">
                   01 / CUMPLE DE ANABELLA
                 </p>
                 <h1
                   id="slide1-title"
-                  className="text-4xl sm:text-5xl font-light tracking-tight leading-[1.02] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
+                  className="text-4xl sm:text-[3.35rem] font-light tracking-tight leading-[1.03] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
                 >
                   menos palabras,
                   <span className="block font-semibold text-[#ff9fc9]">
                     más fiesta
                   </span>
                 </h1>
-                <div className="space-y-3 text-xs sm:text-sm text-[#fff3eb]/90 font-light leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+                <div className="space-y-3 text-sm sm:text-base text-[#fff3eb]/95 font-light leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
                   <p>
-                    El 20 de diciembre a las 22:30 hs festejamos el cumple de{" "}
+                    El 19 de diciembre a las 22hs festejamos el cumple de{" "}
                     <strong className="font-medium text-white">Anabella</strong>{" "}
                     en Av. Santa Fe 2982 (Piso 5, Depto I).
                   </p>
@@ -214,14 +217,14 @@ export default function CumpleAnabellaCoralIsland() {
                   <button
                     type="button"
                     onClick={() => setSlide(2)}
-                    className="px-5 py-2 rounded-full bg-[#ff7aa8] text-[#231526] text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-[#ff9fc9] transition-colors cursor-pointer"
+                    className="px-6 py-2.5 rounded-full bg-[#ff7aa8] text-[#231526] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#ff9fc9] transition-colors cursor-pointer"
                   >
                     Confirmar lugar →
                   </button>
                   <button
                     type="button"
                     onClick={nextSlide}
-                    className="text-[11px] uppercase tracking-[0.18em] text-[#ff9fc9] hover:underline underline-offset-4 cursor-pointer"
+                    className="text-xs uppercase tracking-[0.18em] text-[#ff9fc9] hover:underline underline-offset-4 cursor-pointer"
                   >
                     Qué hay
                   </button>
@@ -231,29 +234,28 @@ export default function CumpleAnabellaCoralIsland() {
 
             {slide === 1 && (
               <section aria-labelledby="slide2-title" className="space-y-4">
-                <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#fff3eb]/75 drop-shadow">
+                <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#fff3eb]/80 drop-shadow">
                   02 / LA FIESTA
                 </p>
                 <h2
                   id="slide2-title"
-                  className="text-4xl sm:text-5xl font-light tracking-tight leading-[1.02] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
+                  className="text-4xl sm:text-[3.35rem] font-light tracking-tight leading-[1.03] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
                 >
                   la noche de
                   <span className="block font-semibold text-[#ff9fc9]">
-                    anabella
+                    Anabella
                   </span>
                 </h2>
-                <ul className="space-y-2 text-xs sm:text-sm text-[#fff3eb]/90 font-light leading-relaxed bg-[#231526]/45 backdrop-blur-sm rounded-2xl p-4 border border-white/10">
+                <ul className="space-y-2.5 text-sm sm:text-base text-[#fff3eb]/95 font-light leading-relaxed bg-[#231526]/45 backdrop-blur-sm rounded-2xl p-5 border border-white/10">
                   <li>✨ Comida vegana &amp; traé lo que quieras tomar</li>
                   <li>💿 Boy Harsher, Depeche Mode, And One &amp; 70s/80s/90s</li>
                   <li>🎥 Proyector con visuales &amp; caño habilitado</li>
-                  <li>🪢 Cuerdas de Shibari disponibles (espacio cuidado)</li>
                   <li>🐾 5 michis anfitriones (🐈 🐈‍⬛ 🐱 🐈‍⬛ 😺)</li>
                 </ul>
                 <button
                   type="button"
                   onClick={() => setSlide(2)}
-                  className="px-5 py-2 rounded-full bg-[#ff7aa8] text-[#231526] text-[11px] font-semibold uppercase tracking-[0.18em] hover:bg-[#ff9fc9] transition-colors cursor-pointer"
+                  className="px-6 py-2.5 rounded-full bg-[#ff7aa8] text-[#231526] text-xs font-semibold uppercase tracking-[0.18em] hover:bg-[#ff9fc9] transition-colors cursor-pointer"
                 >
                   Confirmar asistencia →
                 </button>
@@ -262,20 +264,20 @@ export default function CumpleAnabellaCoralIsland() {
 
             {slide === 2 && (
               <section aria-labelledby="rsvp-heading" className="space-y-4">
-                <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#fff3eb]/75 drop-shadow">
+                <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#fff3eb]/80 drop-shadow">
                   03 / ASISTENCIA
                 </p>
                 <h2
                   id="rsvp-heading"
-                  className="text-4xl sm:text-5xl font-light tracking-tight leading-[1.02] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
+                  className="text-4xl sm:text-[3.35rem] font-light tracking-tight leading-[1.03] drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
                 >
                   vení a
                   <span className="block font-semibold text-[#ff9fc9]">
                     brindar juntxs
                   </span>
                 </h2>
-                <p className="text-xs text-[#e7d3dc]/90 drop-shadow">
-                  20 de Diciembre · 22:30 hs ·{" "}
+                <p className="text-sm text-[#e7d3dc]/95 drop-shadow">
+                  19 de Diciembre · 22hs ·{" "}
                   <a
                     href="https://maps.app.goo.gl/oVCjMs8xKNxmVFd58"
                     target="_blank"
@@ -312,7 +314,7 @@ export default function CumpleAnabellaCoralIsland() {
                     <div className="flex flex-col gap-1">
                       <label
                         htmlFor="nombre-invitado"
-                        className="text-[11px] uppercase tracking-wider text-[#e7d3dc]"
+                        className="text-xs uppercase tracking-wider text-[#e7d3dc]"
                       >
                         Tu nombre <span className="text-[#ff9fc9]">*</span>
                       </label>
@@ -401,7 +403,7 @@ export default function CumpleAnabellaCoralIsland() {
                   audioRef.current
                 )
               }
-              className="px-3 py-1.5 rounded-full bg-black/30 hover:bg-black/50 border border-white/15 text-[10px] uppercase tracking-widest text-[#fff3eb]/85 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-black/30 hover:bg-black/50 border border-white/15 text-[11px] uppercase tracking-widest text-[#fff3eb]/90 transition-colors cursor-pointer"
               title="Cambiar tema"
             >
               {trackMode === "jeans" ? "♪ Jeans" : "♪ But Not Tonight"}
@@ -409,7 +411,7 @@ export default function CumpleAnabellaCoralIsland() {
           </div>
 
           {/* BOTTOM-CENTER MINIMAL EXPLORE HINT */}
-          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-10 hidden sm:flex items-center gap-3 text-[10px] tracking-[0.2em] uppercase text-[#fff3eb]/65 pointer-events-none">
+          <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-10 hidden sm:flex items-center gap-3 text-[11px] tracking-[0.2em] uppercase text-[#fff3eb]/70 pointer-events-none">
             <span>Arrastrá la isla para explorar</span>
           </div>
         </>

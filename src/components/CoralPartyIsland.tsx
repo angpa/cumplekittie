@@ -63,11 +63,11 @@ const DANCERS: DancerSpec[] = [
 ];
 
 const MICHIS = [
-  { x: -3.6, y: 0.16, z: -0.2, rotY: 0.7, color: "#141215", phase: 0.4, isCarey: false },
-  { x: 3.6, y: 0.16, z: -0.3, rotY: -0.8, color: "#1a1518", phase: 1.5, isCarey: true },
-  { x: 2.4, y: 0.16, z: 2.6, rotY: -2.4, color: "#141215", phase: 2.6, isCarey: false },
-  { x: -2.2, y: 0.16, z: 2.7, rotY: 2.3, color: "#e89254", phase: 3.8, isCarey: false },
-  { x: 1.5, y: 0.16, z: -2.9, rotY: -0.2, color: "#9c8d99", phase: 5.0, isCarey: false },
+  { x: -3.6, y: 0.16, z: -0.2, rotY: 0.7, color: "#141215", phase: 0.4 },
+  { x: 3.6, y: 0.16, z: -0.3, rotY: -0.8, color: "#141215", phase: 1.5 },
+  { x: 2.4, y: 0.16, z: 2.6, rotY: -2.4, color: "#141215", phase: 2.6 },
+  { x: -2.2, y: 0.16, z: 2.7, rotY: 2.3, color: "#e89254", phase: 3.8 },
+  { x: 1.5, y: 0.16, z: -2.9, rotY: -0.2, color: "#9c8d99", phase: 5.0 },
 ];
 
 function CoralRainbow() {
@@ -204,7 +204,6 @@ function CuteMichi({
   rotY,
   color,
   phase,
-  isCarey = false,
 }: {
   x: number;
   y: number;
@@ -212,7 +211,6 @@ function CuteMichi({
   rotY: number;
   color: string;
   phase: number;
-  isCarey?: boolean;
 }) {
   const headRef = useRef<THREE.Group>(null);
 
@@ -233,23 +231,6 @@ function CuteMichi({
         <cylinderGeometry args={[0.1, 0.13, 0.24, 7]} />
         <meshStandardMaterial color={color} flatShading roughness={0.6} />
       </mesh>
-      {/* Carey (Tortoiseshell) Body Patches */}
-      {isCarey && (
-        <>
-          <mesh position={[-0.07, 0.13, 0.05]}>
-            <icosahedronGeometry args={[0.075, 0]} />
-            <meshStandardMaterial color="#d97724" flatShading roughness={0.65} />
-          </mesh>
-          <mesh position={[0.06, 0.1, 0.06]}>
-            <icosahedronGeometry args={[0.068, 0]} />
-            <meshStandardMaterial color="#f2c58c" flatShading roughness={0.65} />
-          </mesh>
-          <mesh position={[0.02, 0.14, -0.07]}>
-            <icosahedronGeometry args={[0.072, 0]} />
-            <meshStandardMaterial color="#c85c1f" flatShading roughness={0.65} />
-          </mesh>
-        </>
-      )}
       {/* Cute Coral Collar */}
       <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.1, 0.02, 6, 12]} />
@@ -261,21 +242,9 @@ function CuteMichi({
           <icosahedronGeometry args={[0.13, 1]} />
           <meshStandardMaterial color={color} flatShading roughness={0.6} />
         </mesh>
-        {isCarey && (
-          <>
-            <mesh position={[-0.06, 0.02, 0.08]}>
-              <icosahedronGeometry args={[0.062, 0]} />
-              <meshStandardMaterial color="#d97724" flatShading roughness={0.65} />
-            </mesh>
-            <mesh position={[0.06, -0.02, 0.08]}>
-              <icosahedronGeometry args={[0.055, 0]} />
-              <meshStandardMaterial color="#f2c58c" flatShading roughness={0.65} />
-            </mesh>
-          </>
-        )}
         <mesh position={[-0.08, 0.12, 0]} rotation={[0, 0, 0.3]}>
           <coneGeometry args={[0.045, 0.1, 4]} />
-          <meshStandardMaterial color={isCarey ? "#d97724" : color} flatShading />
+          <meshStandardMaterial color={color} flatShading />
         </mesh>
         <mesh position={[0.08, 0.12, 0]} rotation={[0, 0, -0.3]}>
           <coneGeometry args={[0.045, 0.1, 4]} />
@@ -285,7 +254,7 @@ function CuteMichi({
       {/* Tail */}
       <mesh position={[0, 0.14, -0.14]} rotation={[0.7, 0, 0]}>
         <cylinderGeometry args={[0.022, 0.022, 0.24, 5]} />
-        <meshStandardMaterial color={isCarey ? "#d97724" : color} flatShading />
+        <meshStandardMaterial color={color} flatShading />
       </mesh>
     </group>
   );

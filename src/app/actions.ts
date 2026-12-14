@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { addGuest } from '@/lib/guestStore';
 
 export async function submitRSVP(formData: FormData) {
-  const nombre = (formData.get('nombre') as string | null) ?? '';
+  const rawNombre = (formData.get('nombre') as string | null) ?? '';
+  const nombre = rawNombre.trim().replace(/\banabella\b/gi, 'Anabella');
   const cancion = (formData.get('cancion') as string | null) ?? '';
   const bebida = (formData.get('bebida') as string | null) ?? '';
 

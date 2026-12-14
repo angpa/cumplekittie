@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Cumple de Anabella 2026 · Kittie",
   description:
-    "20 de Diciembre · 22:30 hs · Cumpleaños de Anabella (Kittie) 2026.",
+    "19 de Diciembre · 22hs · Cumpleaños de Anabella (Kittie) 2026.",
 };
 
 export default function RootLayout({

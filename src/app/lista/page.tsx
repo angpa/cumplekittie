@@ -34,7 +34,7 @@ export default async function ListaPage({
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-6 mb-8">
           <div>
             <p className="text-xs uppercase tracking-[0.28em] text-[#ff9fc9] mb-2">
-              20 DE DICIEMBRE · 22:30 HS
+              19 DE DICIEMBRE · 22HS
             </p>
             <h1 className="text-4xl md:text-5xl font-light tracking-tight">
               Lista de <span className="font-semibold text-[#ff9fc9]">Anabella</span>
