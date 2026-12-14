@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo, useEffect, useState } from "react";
+import { useRef, useMemo, useEffect, useState, useCallback, MutableRefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
@@ -36,143 +36,18 @@ function createSeededRandom(seed: number) {
   };
 }
 
-function drawRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-}
-
-function createLabelTexture(
-  text: string,
-  variant: "dj" | "cat" | "guest",
-  lowQuality: boolean
-) {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-
-  const scale = lowQuality ? 0.72 : 1;
-  const fontSize = Math.round((variant === "dj" ? 36 : 32) * scale);
-  const weight = variant === "dj" ? "700" : "600";
-  const font = `${weight} ${fontSize}px Jost, system-ui, -apple-system, sans-serif`;
-
-  ctx.font = font;
-  const metrics = ctx.measureText(text);
-  const padX = Math.round(32 * scale);
-  const height = Math.round(76 * scale);
-  const width = Math.max(
-    Math.round(116 * scale),
-    Math.ceil(metrics.width + padX * 2)
-  );
-
-  canvas.width = width;
-  canvas.height = height;
-
-  ctx.font = font;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  const pad = Math.round(4 * scale);
-  drawRoundedRect(
-    ctx,
-    pad,
-    pad,
-    width - pad * 2,
-    height - pad * 2,
-    (height - pad * 2) / 2
-  );
-
-  if (variant === "dj") {
-    ctx.fillStyle = "#ff7aa8";
-    ctx.fill();
-    ctx.lineWidth = Math.max(2, Math.round(3.5 * scale));
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
-    ctx.stroke();
-    ctx.fillStyle = "#231526";
-  } else if (variant === "cat") {
-    ctx.fillStyle = "rgba(35, 21, 38, 0.86)";
-    ctx.fill();
-    ctx.lineWidth = Math.max(1.5, Math.round(2.5 * scale));
-    ctx.strokeStyle = "rgba(255, 159, 201, 0.55)";
-    ctx.stroke();
-    ctx.fillStyle = "#ff9fc9";
-  } else {
-    ctx.fillStyle = "rgba(35, 21, 38, 0.88)";
-    ctx.fill();
-    ctx.lineWidth = Math.max(1.5, Math.round(2.5 * scale));
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-    ctx.stroke();
-    ctx.fillStyle = "#fff3eb";
-  }
-
-  ctx.fillText(text, width / 2, height / 2 + Math.round(1.5 * scale));
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.minFilter = THREE.LinearFilter;
-  texture.magFilter = THREE.LinearFilter;
-  texture.generateMipmaps = false;
-  texture.needsUpdate = true;
-
-  return { texture, aspect: width / height };
-}
-
-function SpriteLabel({
-  text,
-  y,
-  variant,
-  scaleHeight = 0.28,
-  lowQuality = false,
-}: {
+interface OverlayLabelSpec {
+  key: string;
   text: string;
-  y: number;
   variant: "dj" | "cat" | "guest";
-  scaleHeight?: number;
-  lowQuality?: boolean;
-}) {
-  const data = useMemo(
-    () => createLabelTexture(text, variant, lowQuality),
-    [text, variant, lowQuality]
-  );
+}
 
-  useEffect(() => {
-    return () => {
-      data?.texture.dispose();
-    };
-  }, [data]);
-
-  if (!data) return null;
-
-  return (
-    <sprite
-      position={[0, y, 0]}
-      scale={[scaleHeight * data.aspect, scaleHeight, 1]}
-      renderOrder={10}
-    >
-      <spriteMaterial
-        map={data.texture}
-        transparent
-        depthWrite={false}
-        sizeAttenuation
-      />
-    </sprite>
-  );
+interface AssignedDancer {
+  spec: DancerSpec;
+  label?: string;
+  labelKey?: string;
+  isInDanceFloor: boolean;
+  isPoleDancer: boolean;
 }
 
 const CORAL_RAINBOW_COLORS = [
@@ -364,8 +239,8 @@ function CuteMichi({
   rotY,
   color,
   phase,
-  name,
-  showLabel,
+  labelKey,
+  registerAnchor,
   lowQuality,
 }: {
   x: number;
@@ -374,11 +249,17 @@ function CuteMichi({
   rotY: number;
   color: string;
   phase: number;
-  name: string;
-  showLabel: boolean;
+  labelKey: string;
+  registerAnchor: (key: string, node: THREE.Object3D | null) => void;
   lowQuality: boolean;
 }) {
   const headRef = useRef<THREE.Group>(null);
+  const anchorRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    registerAnchor(labelKey, anchorRef.current);
+    return () => registerAnchor(labelKey, null);
+  }, [labelKey, registerAnchor]);
 
   useFrame(({ clock }) => {
     const music = window.__musicData || { low: 0, mid: 0, high: 0, total: 0 };
@@ -425,32 +306,24 @@ function CuteMichi({
         <cylinderGeometry args={[0.022, 0.022, 0.24, 5]} />
         <meshStandardMaterial color={color} flatShading />
       </mesh>
-      {showLabel && (
-        <SpriteLabel
-          text={name}
-          y={0.64}
-          variant="cat"
-          scaleHeight={0.25}
-          lowQuality={lowQuality}
-        />
-      )}
+      <group ref={anchorRef} position={[0, 0.62, 0]} />
     </group>
   );
 }
 
 function PartyDancer({
   spec,
-  label,
+  labelKey,
+  registerAnchor,
   isInDanceFloor,
   isPoleDancer,
-  showLabel,
   lowQuality,
 }: {
   spec: DancerSpec;
-  label?: string;
+  labelKey?: string;
+  registerAnchor: (key: string, node: THREE.Object3D | null) => void;
   isInDanceFloor: boolean;
   isPoleDancer: boolean;
-  showLabel?: boolean;
   lowQuality: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
@@ -458,6 +331,13 @@ function PartyDancer({
   const headRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Mesh>(null);
   const rightArmRef = useRef<THREE.Mesh>(null);
+  const anchorRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    if (!labelKey) return;
+    registerAnchor(labelKey, anchorRef.current);
+    return () => registerAnchor(labelKey, null);
+  }, [labelKey, registerAnchor]);
 
   const isLatex = spec.outfit === "latex";
   const bodyColor = isLatex ? "#0a0a0d" : "#274473";
@@ -716,15 +596,7 @@ function PartyDancer({
           )}
         </group>
       </group>
-      {showLabel && label && (
-        <SpriteLabel
-          text={label}
-          y={1.48}
-          variant={spec.role === "dj" ? "dj" : "guest"}
-          scaleHeight={spec.role === "dj" ? 0.34 : 0.29}
-          lowQuality={lowQuality}
-        />
-      )}
+      {labelKey && <group ref={anchorRef} position={[0, 1.46, 0]} />}
     </group>
   );
 }
@@ -733,70 +605,32 @@ function FloatingIslandScene({
   isMobile,
   lowQuality,
   onDropQuality,
-  guests,
+  assignedDancers,
   showLabels,
+  registerAnchor,
+  anchorsRef,
+  domLabelsRef,
 }: {
   isMobile: boolean;
   lowQuality: boolean;
   onDropQuality: () => void;
-  guests: IslandGuest[];
+  assignedDancers: AssignedDancer[];
   showLabels: boolean;
+  registerAnchor: (key: string, node: THREE.Object3D | null) => void;
+  anchorsRef: MutableRefObject<Map<string, THREE.Object3D>>;
+  domLabelsRef: MutableRefObject<Map<string, HTMLDivElement>>;
 }) {
   const islandGroupRef = useRef<THREE.Group>(null);
   const stageLightRef = useRef<THREE.PointLight>(null);
-  const { gl } = useThree();
+  const { gl, camera, size } = useThree();
+  const projVec = useMemo(() => new THREE.Vector3(), []);
+  const labelTickRef = useRef(0);
 
   const perfRef = useRef({
     frames: 0,
     accumDelta: 0,
     downgraded: lowQuality,
   });
-
-  const assignedDancers = useMemo(() => {
-    const usedIds = new Set<number>([0]);
-    const assignments = new Map<
-      number,
-      {
-        label: string;
-        hairStyle?: DancerSpec["hairStyle"];
-        isPoleDancer: boolean;
-      }
-    >();
-    assignments.set(0, { label: "Kittie", isPoleDancer: false });
-
-    const pool = DANCERS.slice(1);
-    guests.forEach((guest, idx) => {
-      const preferred =
-        guest.avatar ||
-        (guest.name.trim().toLowerCase() === "pablo" ? "bob" : null);
-
-      let chosen = preferred
-        ? pool.find((d) => !usedIds.has(d.id) && d.hairStyle === preferred)
-        : undefined;
-
-      if (!chosen) {
-        chosen = pool.find((d) => !usedIds.has(d.id));
-      }
-
-      if (!chosen) return;
-      usedIds.add(chosen.id);
-      assignments.set(chosen.id, {
-        label: guest.name,
-        hairStyle: preferred ?? chosen.hairStyle,
-        isPoleDancer: guests.length > 1 && idx === guests.length - 1,
-      });
-    });
-
-    return DANCERS.map((d) => {
-      const entry = assignments.get(d.id);
-      return {
-        spec: entry?.hairStyle ? { ...d, hairStyle: entry.hairStyle } : d,
-        label: entry?.label,
-        isInDanceFloor: Boolean(entry && d.id !== 0),
-        isPoleDancer: Boolean(entry?.isPoleDancer),
-      };
-    });
-  }, [guests]);
 
   useFrame(({ clock }, delta) => {
     const music = window.__musicData || { low: 0, mid: 0, high: 0, total: 0 };
@@ -808,6 +642,37 @@ function FloatingIslandScene({
 
     if (stageLightRef.current) {
       stageLightRef.current.intensity = 2.5 + (music.low / 255) * 6.5;
+    }
+
+    // Lightweight 2D projection for crisp native HTML labels (zero React re-renders)
+    if (showLabels) {
+      const shouldUpdate = !lowQuality || labelTickRef.current % 2 === 0;
+      labelTickRef.current += 1;
+      if (shouldUpdate) {
+        anchorsRef.current.forEach((anchor, key) => {
+          const el = domLabelsRef.current.get(key);
+          if (!el) return;
+          anchor.getWorldPosition(projVec);
+          projVec.project(camera);
+          if (
+            projVec.z > 1 ||
+            projVec.x < -1.15 ||
+            projVec.x > 1.15 ||
+            projVec.y < -1.15 ||
+            projVec.y > 1.15
+          ) {
+            el.style.opacity = "0";
+            return;
+          }
+          const x = (projVec.x * 0.5 + 0.5) * size.width;
+          const y = (-projVec.y * 0.5 + 0.5) * size.height;
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+          el.style.zIndex = String(
+            Math.max(1, Math.round((1 - projVec.z) * 100))
+          );
+          el.style.opacity = "1";
+        });
+      }
     }
 
     // Adaptive low-end FPS watchdog on mobile
@@ -925,24 +790,32 @@ function FloatingIslandScene({
         </mesh>
 
         {/* 15 Audio-Reactive Dancers */}
-        {assignedDancers.map(({ spec, label, isInDanceFloor, isPoleDancer }) => (
-          <PartyDancer
-            key={spec.id}
-            spec={spec}
-            label={label}
-            isInDanceFloor={isInDanceFloor}
-            isPoleDancer={isPoleDancer}
-            showLabel={showLabels}
-            lowQuality={lowQuality}
-          />
-        ))}
+        {assignedDancers.map(
+          ({ spec, labelKey, isInDanceFloor, isPoleDancer }) => (
+            <PartyDancer
+              key={spec.id}
+              spec={spec}
+              labelKey={labelKey}
+              registerAnchor={registerAnchor}
+              isInDanceFloor={isInDanceFloor}
+              isPoleDancer={isPoleDancer}
+              lowQuality={lowQuality}
+            />
+          )
+        )}
 
         {/* 5 Cute Michis */}
         {MICHIS.map((m, idx) => (
           <CuteMichi
             key={idx}
-            {...m}
-            showLabel={showLabels}
+            x={m.x}
+            y={m.y}
+            z={m.z}
+            rotY={m.rotY}
+            color={m.color}
+            phase={m.phase}
+            labelKey={`cat-${idx}`}
+            registerAnchor={registerAnchor}
             lowQuality={lowQuality}
           />
         ))}
@@ -981,8 +854,95 @@ export default function CoralPartyIsland({
   const [adaptiveLow, setAdaptiveLow] = useState(false);
   const lowQuality = hardwareLowEnd || adaptiveLow;
 
+  const anchorsRef = useRef<Map<string, THREE.Object3D>>(new Map());
+  const domLabelsRef = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  const registerAnchor = useCallback(
+    (key: string, node: THREE.Object3D | null) => {
+      if (node) {
+        anchorsRef.current.set(key, node);
+      } else {
+        anchorsRef.current.delete(key);
+      }
+    },
+    []
+  );
+
+  const assignedDancers = useMemo<AssignedDancer[]>(() => {
+    const usedIds = new Set<number>([0]);
+    const assignments = new Map<
+      number,
+      {
+        label: string;
+        hairStyle?: DancerSpec["hairStyle"];
+        isPoleDancer: boolean;
+      }
+    >();
+    assignments.set(0, { label: "Kittie", isPoleDancer: false });
+
+    const pool = DANCERS.slice(1);
+    guests.forEach((guest, idx) => {
+      const preferred =
+        guest.avatar ||
+        (guest.name.trim().toLowerCase() === "pablo" ? "bob" : null);
+
+      let chosen = preferred
+        ? pool.find((d) => !usedIds.has(d.id) && d.hairStyle === preferred)
+        : undefined;
+
+      if (!chosen) {
+        chosen = pool.find((d) => !usedIds.has(d.id));
+      }
+
+      if (!chosen) return;
+      usedIds.add(chosen.id);
+      assignments.set(chosen.id, {
+        label: guest.name,
+        hairStyle: preferred ?? chosen.hairStyle,
+        isPoleDancer: guests.length > 1 && idx === guests.length - 1,
+      });
+    });
+
+    return DANCERS.map((d) => {
+      const entry = assignments.get(d.id);
+      const labelKey = entry
+        ? d.id === 0
+          ? "dj-0"
+          : `guest-${d.id}`
+        : undefined;
+      return {
+        spec: entry?.hairStyle ? { ...d, hairStyle: entry.hairStyle } : d,
+        label: entry?.label,
+        labelKey,
+        isInDanceFloor: Boolean(entry && d.id !== 0),
+        isPoleDancer: Boolean(entry?.isPoleDancer),
+      };
+    });
+  }, [guests]);
+
+  const overlayLabels = useMemo<OverlayLabelSpec[]>(() => {
+    const list: OverlayLabelSpec[] = [];
+    for (const item of assignedDancers) {
+      if (item.label && item.labelKey) {
+        list.push({
+          key: item.labelKey,
+          text: item.label,
+          variant: item.spec.role === "dj" ? "dj" : "guest",
+        });
+      }
+    }
+    MICHIS.forEach((m, idx) => {
+      list.push({
+        key: `cat-${idx}`,
+        text: m.name,
+        variant: "cat",
+      });
+    });
+    return list;
+  }, [assignedDancers]);
+
   return (
-    <div className="w-full h-full">
+    <div className="relative w-full h-full">
       <Canvas
         dpr={lowQuality ? 0.75 : isMobile ? 0.9 : [1, 1.5]}
         gl={{
@@ -997,10 +957,49 @@ export default function CoralPartyIsland({
           isMobile={isMobile}
           lowQuality={lowQuality}
           onDropQuality={() => setAdaptiveLow(true)}
-          guests={guests}
+          assignedDancers={assignedDancers}
           showLabels={showLabels}
+          registerAnchor={registerAnchor}
+          anchorsRef={anchorsRef}
+          domLabelsRef={domLabelsRef}
         />
       </Canvas>
+
+      {showLabels && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none overflow-hidden"
+        >
+          {overlayLabels.map((item) => (
+            <div
+              key={item.key}
+              ref={(el) => {
+                if (el) domLabelsRef.current.set(item.key, el);
+                else domLabelsRef.current.delete(item.key);
+              }}
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                opacity: 0,
+                willChange: "transform",
+              }}
+            >
+              <span
+                className={`block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full shadow-sm select-none ${
+                  item.variant === "dj"
+                    ? "px-2.5 py-0.5 bg-[#ff7aa8] text-[#231526] text-[11px] font-semibold border border-white/75"
+                    : item.variant === "cat"
+                    ? "px-2 py-0.5 bg-[#231526]/85 text-[#ff9fc9] text-[10px] font-medium border border-[#ff9fc9]/45"
+                    : "px-2.5 py-0.5 bg-[#231526]/85 text-[#fff3eb] text-[11px] font-medium border border-white/35"
+                }`}
+              >
+                {item.text}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

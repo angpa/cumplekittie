@@ -35,7 +35,7 @@ export function useLowEndDevice(): boolean {
             const reduced = window.matchMedia(
                 "(prefers-reduced-motion: reduce)"
             ).matches;
-            setIsLowEnd(cores <= 4 || mem <= 4 || reduced);
+            setIsLowEnd(mem <= 2 || cores <= 4 || reduced);
         };
 
         check();

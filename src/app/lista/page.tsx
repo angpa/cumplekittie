@@ -44,7 +44,11 @@ export default async function ListaPage({
           </div>
           <div className="flex items-center gap-4">
             <span className="text-[11px] uppercase tracking-wider px-3 py-1 rounded-full border border-white/20 bg-white/10">
-              {storage === 'postgres' ? 'DB' : 'Cloud Run'}
+              {storage === 'postgres'
+                ? 'DB'
+                : storage === 'gcs'
+                ? 'GCP Storage'
+                : 'Local'}
             </span>
             <Link
               href="/"

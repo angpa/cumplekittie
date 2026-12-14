@@ -37,6 +37,7 @@ export default function CumpleAnabellaCoralIsland() {
   const [enviado, setEnviado] = useState(false);
   const [passCode, setPassCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [cardHidden, setCardHidden] = useState(false);
   const [islandGuests, setIslandGuests] = useState<IslandGuest[]>([
     { name: "Pablo", avatar: "bob" },
   ]);
@@ -61,9 +62,14 @@ export default function CumpleAnabellaCoralIsland() {
     }
   };
 
-  const prevSlide = () =>
+  const prevSlide = () => {
+    setCardHidden(false);
     setSlide((s) => (s - 1 + TOTAL_SLIDES) % TOTAL_SLIDES);
-  const nextSlide = () => setSlide((s) => (s + 1) % TOTAL_SLIDES);
+  };
+  const nextSlide = () => {
+    setCardHidden(false);
+    setSlide((s) => (s + 1) % TOTAL_SLIDES);
+  };
 
   const validateNombre = (val: string): string | null => {
     const trimmed = val.trim();
@@ -222,13 +228,25 @@ export default function CumpleAnabellaCoralIsland() {
           </header>
 
           {/* SUBTLE BOTTOM GRADIENT FOR MOBILE READABILITY */}
-          <div
-            aria-hidden="true"
-            className="sm:hidden fixed inset-x-0 bottom-0 h-[56vh] bg-gradient-to-t from-[#231526]/85 via-[#231526]/45 to-transparent z-10 pointer-events-none"
-          />
+          {!cardHidden && (
+            <div
+              aria-hidden="true"
+              className="sm:hidden fixed inset-x-0 bottom-0 h-[56vh] bg-gradient-to-t from-[#231526]/85 via-[#231526]/45 to-transparent z-10 pointer-events-none"
+            />
+          )}
 
-          {/* MINIMAL STORY / CARD CONTENT (Bottom on mobile, Top-left on desktop) */}
-          <main className="fixed bottom-20 left-5 right-5 sm:bottom-auto sm:right-auto sm:top-10 sm:left-12 z-20 sm:max-w-[27rem] pointer-events-auto">
+          {cardHidden ? (
+            <div className="fixed bottom-20 left-5 sm:bottom-auto sm:top-10 sm:left-12 z-20 pointer-events-auto">
+              <button
+                type="button"
+                onClick={() => setCardHidden(false)}
+                className="px-4 py-2 rounded-full bg-[#231526]/80 border border-[#ff9fc9]/50 text-xs uppercase tracking-wider text-[#ff9fc9] hover:bg-[#231526] transition-colors cursor-pointer"
+              >
+                ← Mostrar confirmación
+              </button>
+            </div>
+          ) : (
+            <main className="fixed bottom-20 left-5 right-5 sm:bottom-auto sm:right-auto sm:top-10 sm:left-12 z-20 sm:max-w-[27rem] pointer-events-auto">
             {slide === 0 && (
               <section aria-labelledby="slide1-title" className="space-y-4">
                 <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#fff3eb]/80 drop-shadow">
@@ -334,18 +352,27 @@ export default function CumpleAnabellaCoralIsland() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-2xl bg-[#231526]/75 backdrop-blur-md border border-[#ff9fc9]/50 p-5 space-y-1"
+                    className="rounded-2xl bg-[#231526]/75 backdrop-blur-md border border-[#ff9fc9]/50 p-5 space-y-2.5"
                   >
                     <p className="text-xs uppercase tracking-[0.22em] text-[#ff9fc9] font-semibold">
-                      Acceso confirmado
+                      Asistencia confirmada
                     </p>
                     <p className="text-base font-medium">
-                      ¡Nos vemos, {nombre.trim()}! Ya tenés tu personaje con tu
-                      nombre en la isla 🐾
+                      ¡Nos vemos, {nombre.trim()}! Tu personaje ya está bailando
+                      alrededor del caño en la pista 🐾
                     </p>
-                    <p className="text-[11px] text-[#e7d3dc]/70">
-                      ID: KITTIE-{passCode}
-                    </p>
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <span className="text-[11px] text-[#e7d3dc]/70">
+                        ID: KITTIE-{passCode}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setCardHidden(true)}
+                        className="px-3.5 py-1.5 rounded-full bg-[#ff7aa8]/25 border border-[#ff9fc9]/60 text-[11px] uppercase tracking-wider text-[#ff9fc9] hover:bg-[#ff7aa8]/40 transition-colors cursor-pointer"
+                      >
+                        Ver la isla ✨
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <form
@@ -354,16 +381,17 @@ export default function CumpleAnabellaCoralIsland() {
                     noValidate
                     className="space-y-3 bg-[#231526]/55 backdrop-blur-md rounded-2xl p-4 border border-white/15"
                   >
+                    <p className="text-xs text-[#fff3eb]/90 leading-snug">
+                      Completá estos 2 pasos para sumarte a la lista y subir tu
+                      personaje a bailar en la pista ✨
+                    </p>
                     <div className="flex flex-col gap-1">
                       <label
                         htmlFor="nombre-invitado"
                         className="text-xs uppercase tracking-wider text-[#e7d3dc]"
                       >
-                        Tu nombre <span className="text-[#ff9fc9]">*</span>
+                        1. Tu nombre <span className="text-[#ff9fc9]">*</span>
                       </label>
-                      <p className="text-[11px] text-[#e7d3dc]/80">
-                        Al confirmar lugar, te asignamos un personaje en la isla ✨
-                      </p>
                       <input
                         ref={nombreInputRef}
                         id="nombre-invitado"
@@ -395,7 +423,7 @@ export default function CumpleAnabellaCoralIsland() {
 
                     <div className="flex flex-col gap-1.5">
                       <span className="text-xs uppercase tracking-wider text-[#e7d3dc]">
-                        Elegí tu avatar
+                        2. Elegí tu personaje en la pista
                       </span>
                       <div
                         role="group"
@@ -440,13 +468,14 @@ export default function CumpleAnabellaCoralIsland() {
                       disabled={loading}
                       className="w-full min-h-[44px] rounded-full bg-[#ff7aa8] text-[#231526] text-xs font-semibold uppercase tracking-[0.2em] hover:bg-[#ff9fc9] disabled:opacity-50 transition-colors cursor-pointer"
                     >
-                      {loading ? "Enviando..." : "Asistir al cumple"}
+                      {loading ? "Confirmando..." : "Confirmar asistencia →"}
                     </button>
                   </form>
                 )}
               </section>
             )}
-          </main>
+            </main>
+          )}
 
           {/* LEFT / RIGHT CIRCULAR ARROWS (Just like Fabulab) */}
           <button
