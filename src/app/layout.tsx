@@ -1,35 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Anton,
-  Bodoni_Moda,
-  Bricolage_Grotesque,
-  JetBrains_Mono,
-} from "next/font/google";
 import "./globals.css";
-
-const anton = Anton({
-  variable: "--font-jeans-sans",
-  subsets: ["latin"],
-  weight: ["400"],
-});
-
-const bodoni = Bodoni_Moda({
-  variable: "--font-jeans-serif",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-});
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-  weight: ["400", "700", "800"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-crt-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
 
 export const metadata: Metadata = {
   title: "CUMPLE KITTIE 2026 // BOY HARSHER — JEANS EDITION",
@@ -44,11 +14,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body
-        className={`${anton.variable} ${bodoni.variable} ${bricolage.variable} ${jetbrainsMono.variable} antialiased`}
-      >
-        {children}
-      </body>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Bricolage+Grotesque:wght@400;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        />
+      </head>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

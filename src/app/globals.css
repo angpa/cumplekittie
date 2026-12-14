@@ -11,6 +11,10 @@
  */
 :root,
 [data-studio="fluorescent"] {
+  --font-jeans-sans: "Anton";
+  --font-jeans-serif: "Bodoni Moda";
+  --font-bricolage: "Bricolage Grotesque";
+  --font-crt-mono: "JetBrains Mono";
   --studio-bg: #dde3df;
   --studio-surface: #eef2ef;
   --studio-panel: #cfd7d2;
