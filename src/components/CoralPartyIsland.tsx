@@ -1,17 +1,21 @@
 "use client";
 
-import { useRef, useMemo } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Html } from "@react-three/drei";
+import { useRef, useMemo, useEffect, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { IslandGuest } from "@/lib/avatars";
+import { useLowEndDevice } from "@/hooks/useMobile";
 
 interface DancerSpec {
   id: number;
-  x: number;
-  z: number;
-  rotY: number;
+  outX: number;
+  outZ: number;
+  outRotY: number;
+  inX: number;
+  inZ: number;
+  inRotY: number;
   phase: number;
   outfit: "latex" | "denim";
   accent: string;
@@ -32,6 +36,145 @@ function createSeededRandom(seed: number) {
   };
 }
 
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function createLabelTexture(
+  text: string,
+  variant: "dj" | "cat" | "guest",
+  lowQuality: boolean
+) {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const scale = lowQuality ? 0.72 : 1;
+  const fontSize = Math.round((variant === "dj" ? 36 : 32) * scale);
+  const weight = variant === "dj" ? "700" : "600";
+  const font = `${weight} ${fontSize}px Jost, system-ui, -apple-system, sans-serif`;
+
+  ctx.font = font;
+  const metrics = ctx.measureText(text);
+  const padX = Math.round(32 * scale);
+  const height = Math.round(76 * scale);
+  const width = Math.max(
+    Math.round(116 * scale),
+    Math.ceil(metrics.width + padX * 2)
+  );
+
+  canvas.width = width;
+  canvas.height = height;
+
+  ctx.font = font;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const pad = Math.round(4 * scale);
+  drawRoundedRect(
+    ctx,
+    pad,
+    pad,
+    width - pad * 2,
+    height - pad * 2,
+    (height - pad * 2) / 2
+  );
+
+  if (variant === "dj") {
+    ctx.fillStyle = "#ff7aa8";
+    ctx.fill();
+    ctx.lineWidth = Math.max(2, Math.round(3.5 * scale));
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.stroke();
+    ctx.fillStyle = "#231526";
+  } else if (variant === "cat") {
+    ctx.fillStyle = "rgba(35, 21, 38, 0.86)";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, Math.round(2.5 * scale));
+    ctx.strokeStyle = "rgba(255, 159, 201, 0.55)";
+    ctx.stroke();
+    ctx.fillStyle = "#ff9fc9";
+  } else {
+    ctx.fillStyle = "rgba(35, 21, 38, 0.88)";
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, Math.round(2.5 * scale));
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.stroke();
+    ctx.fillStyle = "#fff3eb";
+  }
+
+  ctx.fillText(text, width / 2, height / 2 + Math.round(1.5 * scale));
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+
+  return { texture, aspect: width / height };
+}
+
+function SpriteLabel({
+  text,
+  y,
+  variant,
+  scaleHeight = 0.28,
+  lowQuality = false,
+}: {
+  text: string;
+  y: number;
+  variant: "dj" | "cat" | "guest";
+  scaleHeight?: number;
+  lowQuality?: boolean;
+}) {
+  const data = useMemo(
+    () => createLabelTexture(text, variant, lowQuality),
+    [text, variant, lowQuality]
+  );
+
+  useEffect(() => {
+    return () => {
+      data?.texture.dispose();
+    };
+  }, [data]);
+
+  if (!data) return null;
+
+  return (
+    <sprite
+      position={[0, y, 0]}
+      scale={[scaleHeight * data.aspect, scaleHeight, 1]}
+      renderOrder={10}
+    >
+      <spriteMaterial
+        map={data.texture}
+        transparent
+        depthWrite={false}
+        sizeAttenuation
+      />
+    </sprite>
+  );
+}
+
 const CORAL_RAINBOW_COLORS = [
   "#e63973",
   "#ff7aa8",
@@ -41,26 +184,27 @@ const CORAL_RAINBOW_COLORS = [
   "#fff4eb",
 ];
 
-// 15 Party Dancers combining Cute + Glossy Dark/Denim + Coral Choker/Accents
+// 15 Party Dancers: unassigned dancers chill OUTSIDE the neon dance floor (r > 2.8);
+// confirmed guests step INSIDE the dance floor (r <= 2.1) and dance more enthusiastically!
 const DANCERS: DancerSpec[] = [
-  // 1. DJ behind booth
-  { id: 0, x: 0, z: -3.45, rotY: 0, phase: 0.0, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "buns", role: "dj" },
-  // 2. Center pole dancer
-  { id: 1, x: 0.42, z: 0.1, rotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#1a1418", hairStyle: "ponytail", role: "pole" },
-  // 3..15 Crowd dancers around the island
-  { id: 2, x: -1.5, z: -0.9, rotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
-  { id: 3, x: 1.6, z: -0.8, rotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
-  { id: 4, x: -2.3, z: 0.4, rotY: 0.9, phase: 1.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "bob", role: "crowd" },
-  { id: 5, x: 2.2, z: 0.6, rotY: -0.8, phase: 2.1, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#422733", hairStyle: "ponytail", role: "crowd" },
-  { id: 6, x: -1.3, z: 1.5, rotY: 2.6, phase: 2.5, outfit: "latex", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#141215", hairStyle: "buns", role: "crowd" },
-  { id: 7, x: 1.3, z: 1.6, rotY: -2.5, phase: 2.9, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ffb8cf", hairStyle: "ears", role: "crowd" },
-  { id: 8, x: -0.4, z: 2.2, rotY: 3.0, phase: 3.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
-  { id: 9, x: -2.8, z: -1.2, rotY: 0.7, phase: 3.9, outfit: "latex", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ponytail", role: "crowd" },
-  { id: 10, x: 2.7, z: -1.1, rotY: -0.7, phase: 4.3, outfit: "denim", accent: "#e63973", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
-  { id: 11, x: 3.1, z: 1.4, rotY: -1.4, phase: 4.8, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
-  { id: 12, x: -3.1, z: 1.6, rotY: 1.4, phase: 5.2, outfit: "denim", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#1d151b", hairStyle: "ponytail", role: "crowd" },
-  { id: 13, x: 0.7, z: -1.6, rotY: -0.2, phase: 5.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "bob", role: "crowd" },
-  { id: 14, x: -0.9, z: -1.7, rotY: 0.3, phase: 6.1, outfit: "latex", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
+  // 0. DJ behind booth (Kittie)
+  { id: 0, outX: 0, outZ: -3.45, outRotY: 0, inX: 0, inZ: -3.45, inRotY: 0, phase: 0.0, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "buns", role: "dj" },
+  // 1. Pole dancer (enters pole orbit when confirmed, chills outside otherwise)
+  { id: 1, outX: 2.85, outZ: 0.85, outRotY: -1.3, inX: 0.55, inZ: 0.1, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#1a1418", hairStyle: "ponytail", role: "pole" },
+  // 2..14 Crowd dancers: outside positions -> inside dance floor positions
+  { id: 2, outX: -2.85, outZ: 0.75, outRotY: 1.3, inX: -1.15, inZ: -0.75, inRotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
+  { id: 3, outX: 2.75, outZ: -1.65, outRotY: -0.9, inX: 1.25, inZ: -0.7, inRotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 4, outX: -2.75, outZ: -1.65, outRotY: 0.9, inX: -1.1, inZ: 0.95, inRotY: 0.4, phase: 1.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "bob", role: "crowd" },
+  { id: 5, outX: 3.45, outZ: 0.85, outRotY: -1.4, inX: 1.45, inZ: 0.75, inRotY: -0.8, phase: 2.1, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#422733", hairStyle: "ponytail", role: "crowd" },
+  { id: 6, outX: -1.15, outZ: 3.35, outRotY: 2.8, inX: -0.65, inZ: 1.65, inRotY: 2.6, phase: 2.5, outfit: "latex", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#141215", hairStyle: "buns", role: "crowd" },
+  { id: 7, outX: 1.15, outZ: 3.35, outRotY: -2.8, inX: 0.75, inZ: 1.65, inRotY: -2.5, phase: 2.9, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ffb8cf", hairStyle: "ears", role: "crowd" },
+  { id: 8, outX: 0.0, outZ: 3.45, outRotY: 3.14, inX: 0.0, inZ: 1.95, inRotY: 3.0, phase: 3.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
+  { id: 9, outX: -3.15, outZ: -0.95, outRotY: 1.1, inX: -1.85, inZ: -0.15, inRotY: 0.7, phase: 3.9, outfit: "latex", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ponytail", role: "crowd" },
+  { id: 10, outX: 3.15, outZ: -0.95, outRotY: -1.1, inX: 1.85, inZ: -0.1, inRotY: -0.7, phase: 4.3, outfit: "denim", accent: "#e63973", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 11, outX: 3.15, outZ: 1.55, outRotY: -2.1, inX: 0.0, inZ: -1.55, inRotY: 0.0, phase: 4.8, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
+  { id: 12, outX: -3.15, outZ: 1.55, outRotY: 2.1, inX: -1.65, inZ: 1.25, inRotY: 1.4, phase: 5.2, outfit: "denim", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#1d151b", hairStyle: "ponytail", role: "crowd" },
+  { id: 13, outX: 1.85, outZ: -2.05, outRotY: -0.7, inX: 1.65, inZ: 1.25, inRotY: -1.4, phase: 5.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "bob", role: "crowd" },
+  { id: 14, outX: -1.85, outZ: -2.15, outRotY: 0.7, inX: -0.75, inZ: -1.45, inRotY: 0.3, phase: 6.1, outfit: "latex", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
 ];
 
 const MICHIS = [
@@ -71,8 +215,10 @@ const MICHIS = [
   { x: 1.5, y: 0.16, z: -2.9, rotY: -0.2, color: "#9c8d99", phase: 5.0, name: "Leia" },
 ];
 
-function CoralRainbow() {
+function CoralRainbow({ lowQuality }: { lowQuality: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
+  const tubularSegs = lowQuality ? 28 : 56;
+  const radialSegs = lowQuality ? 5 : 8;
 
   useFrame(({ clock }) => {
     const music = window.__musicData || { low: 0, mid: 0, high: 0, total: 0 };
@@ -89,7 +235,7 @@ function CoralRainbow() {
         const radius = 14.5 - idx * 0.82;
         return (
           <mesh key={color} position={[0, 0, -idx * 0.04]}>
-            <torusGeometry args={[radius, 0.44, 8, 64, Math.PI]} />
+            <torusGeometry args={[radius, 0.44, radialSegs, tubularSegs, Math.PI]} />
             <meshBasicMaterial color={color} />
           </mesh>
         );
@@ -98,43 +244,46 @@ function CoralRainbow() {
   );
 }
 
-function LowPolyClouds() {
+function LowPolyClouds({ lowQuality }: { lowQuality: boolean }) {
   const cloudsRef = useRef<THREE.Group>(null);
 
-  const clouds = useMemo(
-    () => [
+  const clouds = useMemo(() => {
+    const all = [
       { pos: [-8.5, 8.8, -11] as [number, number, number], scale: 1.2 },
       { pos: [1.5, 11.4, -13] as [number, number, number], scale: 1.45 },
       { pos: [10.5, 8.4, -10] as [number, number, number], scale: 1.15 },
       { pos: [-4.2, 6.2, -9.5] as [number, number, number], scale: 0.72 },
       { pos: [4.8, 6.4, -9.5] as [number, number, number], scale: 0.78 },
-    ],
-    []
-  );
+    ];
+    return lowQuality ? all.slice(0, 3) : all;
+  }, [lowQuality]);
 
   useFrame(({ clock }) => {
     if (!cloudsRef.current) return;
     const t = clock.getElapsedTime();
     cloudsRef.current.children.forEach((child, i) => {
+      if (!clouds[i]) return;
       child.position.x = clouds[i].pos[0] + Math.sin(t * 0.25 + i * 1.4) * 0.55;
       child.position.y = clouds[i].pos[1] + Math.cos(t * 0.35 + i) * 0.16;
     });
   });
+
+  const detail = lowQuality ? 0 : 1;
 
   return (
     <group ref={cloudsRef}>
       {clouds.map((c, idx) => (
         <group key={idx} position={c.pos} scale={c.scale}>
           <mesh position={[0, 0.2, 0]}>
-            <icosahedronGeometry args={[1.05, 1]} />
+            <icosahedronGeometry args={[1.05, detail]} />
             <meshStandardMaterial color="#fff3eb" flatShading roughness={0.95} />
           </mesh>
           <mesh position={[-0.9, -0.08, 0.1]}>
-            <icosahedronGeometry args={[0.75, 1]} />
+            <icosahedronGeometry args={[0.75, detail]} />
             <meshStandardMaterial color="#ffe9e4" flatShading roughness={0.95} />
           </mesh>
           <mesh position={[0.95, -0.06, -0.05]}>
-            <icosahedronGeometry args={[0.8, 1]} />
+            <icosahedronGeometry args={[0.8, detail]} />
             <meshStandardMaterial color="#fff3eb" flatShading roughness={0.95} />
           </mesh>
         </group>
@@ -143,12 +292,13 @@ function LowPolyClouds() {
   );
 }
 
-function DistantMountains() {
+function DistantMountains({ lowQuality }: { lowQuality: boolean }) {
   const peaks = useMemo(() => {
     const rand = createSeededRandom(2026);
     const arr = [];
-    for (let i = 0; i < 12; i++) {
-      const angle = (i / 12) * Math.PI * 2;
+    const count = lowQuality ? 8 : 12;
+    for (let i = 0; i < count; i++) {
+      const angle = (i / count) * Math.PI * 2;
       const dist = 24 + rand() * 8;
       const h = 11 + rand() * 10;
       const r = 6 + rand() * 4;
@@ -161,7 +311,7 @@ function DistantMountains() {
       });
     }
     return arr;
-  }, []);
+  }, [lowQuality]);
 
   return (
     <group position={[0, -9.5, 0]}>
@@ -175,7 +325,16 @@ function DistantMountains() {
   );
 }
 
-function SakuraTree({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
+function SakuraTree({
+  position,
+  scale = 1,
+  lowQuality = false,
+}: {
+  position: [number, number, number];
+  scale?: number;
+  lowQuality?: boolean;
+}) {
+  const detail = lowQuality ? 0 : 1;
   return (
     <group position={position} scale={scale}>
       <mesh position={[0, 0.75, 0]}>
@@ -183,15 +342,15 @@ function SakuraTree({ position, scale = 1 }: { position: [number, number, number
         <meshStandardMaterial color="#4e3244" flatShading roughness={0.9} />
       </mesh>
       <mesh position={[0, 1.65, 0]}>
-        <icosahedronGeometry args={[0.75, 1]} />
+        <icosahedronGeometry args={[0.75, detail]} />
         <meshStandardMaterial color="#f5b8c4" flatShading roughness={0.85} />
       </mesh>
       <mesh position={[-0.45, 1.4, 0.25]}>
-        <icosahedronGeometry args={[0.52, 1]} />
+        <icosahedronGeometry args={[0.52, detail]} />
         <meshStandardMaterial color="#ffe4ea" flatShading roughness={0.85} />
       </mesh>
       <mesh position={[0.45, 1.45, -0.2]}>
-        <icosahedronGeometry args={[0.56, 1]} />
+        <icosahedronGeometry args={[0.56, detail]} />
         <meshStandardMaterial color="#f29cb0" flatShading roughness={0.85} />
       </mesh>
     </group>
@@ -207,6 +366,7 @@ function CuteMichi({
   phase,
   name,
   showLabel,
+  lowQuality,
 }: {
   x: number;
   y: number;
@@ -216,6 +376,7 @@ function CuteMichi({
   phase: number;
   name: string;
   showLabel: boolean;
+  lowQuality: boolean;
 }) {
   const headRef = useRef<THREE.Group>(null);
 
@@ -225,26 +386,29 @@ function CuteMichi({
     if (headRef.current) {
       const beat = music.low > 10 ? (music.low / 255) * 0.28 : 0.07;
       headRef.current.rotation.z = Math.sin(t * 4.5 + phase) * beat;
-      headRef.current.position.y = 0.28 + Math.abs(Math.sin(t * 4.5 + phase)) * (beat * 0.14);
+      headRef.current.position.y =
+        0.28 + Math.abs(Math.sin(t * 4.5 + phase)) * (beat * 0.14);
     }
   });
+
+  const headDetail = lowQuality ? 0 : 1;
 
   return (
     <group position={[x, y, z]} rotation={[0, rotY, 0]}>
       {/* Body */}
       <mesh position={[0, 0.12, 0]}>
-        <cylinderGeometry args={[0.1, 0.13, 0.24, 7]} />
+        <cylinderGeometry args={[0.1, 0.13, 0.24, 6]} />
         <meshStandardMaterial color={color} flatShading roughness={0.6} />
       </mesh>
       {/* Cute Coral Collar */}
       <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.1, 0.02, 6, 12]} />
+        <torusGeometry args={[0.1, 0.02, 5, 10]} />
         <meshStandardMaterial color="#ff7aa8" emissive="#ff7aa8" emissiveIntensity={0.25} />
       </mesh>
       {/* Head + Ears */}
       <group ref={headRef} position={[0, 0.28, 0]}>
         <mesh>
-          <icosahedronGeometry args={[0.13, 1]} />
+          <icosahedronGeometry args={[0.13, headDetail]} />
           <meshStandardMaterial color={color} flatShading roughness={0.6} />
         </mesh>
         <mesh position={[-0.08, 0.12, 0]} rotation={[0, 0, 0.3]}>
@@ -262,17 +426,13 @@ function CuteMichi({
         <meshStandardMaterial color={color} flatShading />
       </mesh>
       {showLabel && (
-        <Html
-          position={[0, 0.56, 0]}
-          center
-          distanceFactor={12}
-          zIndexRange={[5, 0]}
-          style={{ pointerEvents: "none" }}
-        >
-          <span className="px-2 py-0.5 rounded-full bg-[#231526]/80 text-[#ff9fc9] text-[10px] font-medium whitespace-nowrap border border-[#ff9fc9]/35 shadow-sm select-none">
-            {name}
-          </span>
-        </Html>
+        <SpriteLabel
+          text={name}
+          y={0.64}
+          variant="cat"
+          scaleHeight={0.25}
+          lowQuality={lowQuality}
+        />
       )}
     </group>
   );
@@ -281,11 +441,15 @@ function CuteMichi({
 function PartyDancer({
   spec,
   label,
+  isInDanceFloor,
   showLabel,
+  lowQuality,
 }: {
   spec: DancerSpec;
   label?: string;
+  isInDanceFloor: boolean;
   showLabel?: boolean;
+  lowQuality: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
@@ -298,59 +462,141 @@ function PartyDancer({
   const roughness = isLatex ? 0.12 : 0.65;
   const metalness = isLatex ? 0.42 : 0.05;
 
-  useFrame(({ clock }) => {
+  const initialX = isInDanceFloor || spec.role === "dj" ? spec.inX : spec.outX;
+  const initialZ = isInDanceFloor || spec.role === "dj" ? spec.inZ : spec.outZ;
+  const initialRotY =
+    isInDanceFloor || spec.role === "dj" ? spec.inRotY : spec.outRotY;
+
+  useFrame(({ clock }, delta) => {
     const music = window.__musicData || { low: 0, mid: 0, high: 0, total: 0 };
     const t = clock.getElapsedTime();
     const hasAudio = music.total > 4;
 
-    const kickEnergy = hasAudio ? music.low / 255 : 0.18;
+    const kickEnergy = hasAudio ? music.low / 255 : 0.2;
     const midEnergy = hasAudio ? music.mid / 255 : 0.22;
     const highEnergy = hasAudio ? music.high / 255 : 0.2;
 
-    const beatPhase = t * 6.6 + spec.phase;
-    const bounce = Math.abs(Math.sin(beatPhase)) * (0.04 + kickEnergy * 0.24);
+    const isDj = spec.role === "dj";
+    const enthusiastic = isInDanceFloor && !isDj;
+    const speedMult = enthusiastic ? 1.25 : isDj ? 1.05 : 0.72;
+    const beatPhase = t * 6.6 * speedMult + spec.phase;
+
+    const bounce = enthusiastic
+      ? Math.abs(Math.sin(beatPhase)) * (0.08 + kickEnergy * 0.34)
+      : isDj
+      ? Math.abs(Math.sin(beatPhase)) * (0.04 + kickEnergy * 0.2)
+      : Math.abs(Math.sin(beatPhase)) * (0.015 + kickEnergy * 0.08);
 
     if (rootRef.current) {
       rootRef.current.position.y = 0.16 + bounce;
-      if (spec.role === "pole") {
-        // Pole dancer gracefully orbits the chrome pole
+
+      if (spec.role === "pole" && isInDanceFloor) {
         const angle = t * 1.15;
-        rootRef.current.position.x = Math.cos(angle) * 0.42;
-        rootRef.current.position.z = 0.1 + Math.sin(angle) * 0.42;
+        const targetX = Math.cos(angle) * 0.55;
+        const targetZ = 0.1 + Math.sin(angle) * 0.55;
+        const step = Math.min(1, delta * 3.5);
+        rootRef.current.position.x = THREE.MathUtils.lerp(
+          rootRef.current.position.x,
+          targetX,
+          step
+        );
+        rootRef.current.position.z = THREE.MathUtils.lerp(
+          rootRef.current.position.z,
+          targetZ,
+          step
+        );
         rootRef.current.rotation.y = -angle + Math.PI * 0.5;
+      } else {
+        const targetX = isInDanceFloor || isDj ? spec.inX : spec.outX;
+        const targetZ = isInDanceFloor || isDj ? spec.inZ : spec.outZ;
+        const targetRotY = isInDanceFloor || isDj ? spec.inRotY : spec.outRotY;
+        const step = Math.min(1, delta * 2.8);
+        rootRef.current.position.x = THREE.MathUtils.lerp(
+          rootRef.current.position.x,
+          targetX,
+          step
+        );
+        rootRef.current.position.z = THREE.MathUtils.lerp(
+          rootRef.current.position.z,
+          targetZ,
+          step
+        );
+        rootRef.current.rotation.y = THREE.MathUtils.lerp(
+          rootRef.current.rotation.y,
+          targetRotY,
+          step
+        );
       }
     }
 
     if (torsoRef.current) {
-      torsoRef.current.rotation.z = Math.sin(beatPhase * 0.5) * (0.08 + midEnergy * 0.26);
-      torsoRef.current.rotation.y = Math.cos(beatPhase * 0.5) * (0.1 + midEnergy * 0.35);
+      const torsoScale = enthusiastic ? 1.55 : isDj ? 1.0 : 0.42;
+      torsoRef.current.rotation.z =
+        Math.sin(beatPhase * 0.5) * (0.08 + midEnergy * 0.26) * torsoScale;
+      torsoRef.current.rotation.y =
+        Math.cos(beatPhase * 0.5) * (0.12 + midEnergy * 0.36) * torsoScale;
     }
 
     if (headRef.current) {
-      headRef.current.rotation.x = Math.sin(beatPhase) * (0.08 + kickEnergy * 0.22);
-      headRef.current.rotation.z = Math.cos(beatPhase * 0.5) * (0.06 + highEnergy * 0.18);
+      const headScale = enthusiastic ? 1.45 : isDj ? 1.15 : 0.5;
+      headRef.current.rotation.x =
+        Math.sin(beatPhase) * (0.08 + kickEnergy * 0.22) * headScale;
+      headRef.current.rotation.z =
+        Math.cos(beatPhase * 0.5) * (0.06 + highEnergy * 0.18) * headScale;
     }
 
     if (leftArmRef.current) {
-      leftArmRef.current.rotation.z =
-        spec.role === "pole"
-          ? 2.2
-          : 0.4 + Math.sin(beatPhase + 0.5) * (0.35 + highEnergy * 1.15);
-      leftArmRef.current.rotation.x = Math.cos(beatPhase) * (0.2 + midEnergy * 0.6);
+      if (spec.role === "pole" && isInDanceFloor) {
+        leftArmRef.current.rotation.z = 2.2;
+        leftArmRef.current.rotation.x =
+          Math.cos(beatPhase) * (0.2 + midEnergy * 0.55);
+      } else if (enthusiastic) {
+        // Enthusiastic raised hands / pumping overhead in the dance floor
+        leftArmRef.current.rotation.z =
+          1.75 + Math.sin(beatPhase + 0.5) * (0.45 + highEnergy * 0.85);
+        leftArmRef.current.rotation.x =
+          Math.cos(beatPhase) * (0.32 + midEnergy * 0.85);
+      } else if (isDj) {
+        leftArmRef.current.rotation.z =
+          0.45 + Math.sin(beatPhase + 0.5) * (0.3 + highEnergy * 0.9);
+        leftArmRef.current.rotation.x =
+          0.35 + Math.cos(beatPhase) * (0.2 + midEnergy * 0.5);
+      } else {
+        // Calm groove outside the dance floor
+        leftArmRef.current.rotation.z =
+          0.22 + Math.sin(beatPhase + 0.5) * (0.12 + highEnergy * 0.3);
+        leftArmRef.current.rotation.x =
+          Math.cos(beatPhase) * (0.08 + midEnergy * 0.2);
+      }
     }
 
     if (rightArmRef.current) {
-      rightArmRef.current.rotation.z =
-        -0.4 - Math.cos(beatPhase) * (0.35 + highEnergy * 1.15);
-      rightArmRef.current.rotation.x = Math.sin(beatPhase) * (0.2 + midEnergy * 0.6);
+      if (enthusiastic) {
+        rightArmRef.current.rotation.z =
+          -1.75 - Math.cos(beatPhase) * (0.45 + highEnergy * 0.85);
+        rightArmRef.current.rotation.x =
+          Math.sin(beatPhase) * (0.32 + midEnergy * 0.85);
+      } else if (isDj) {
+        rightArmRef.current.rotation.z =
+          -0.45 - Math.cos(beatPhase) * (0.3 + highEnergy * 0.9);
+        rightArmRef.current.rotation.x =
+          0.35 + Math.sin(beatPhase) * (0.2 + midEnergy * 0.5);
+      } else {
+        rightArmRef.current.rotation.z =
+          -0.22 - Math.cos(beatPhase) * (0.12 + highEnergy * 0.3);
+        rightArmRef.current.rotation.x =
+          Math.sin(beatPhase) * (0.08 + midEnergy * 0.2);
+      }
     }
   });
+
+  const headDetail = lowQuality ? 0 : 1;
 
   return (
     <group
       ref={rootRef}
-      position={[spec.x, 0.16, spec.z]}
-      rotation={[0, spec.rotY, 0]}
+      position={[initialX, 0.16, initialZ]}
+      rotation={[0, initialRotY, 0]}
     >
       {/* Boots / Legs */}
       <mesh position={[-0.08, 0.22, 0]}>
@@ -364,7 +610,6 @@ function PartyDancer({
 
       {/* Articulated Upper Body */}
       <group ref={torsoRef} position={[0, 0.46, 0]}>
-        {/* Torso (Glossy Black Latex or Indigo Denim) */}
         <mesh position={[0, 0.2, 0]}>
           <cylinderGeometry args={[0.13, 0.11, 0.4, 7]} />
           <meshStandardMaterial
@@ -375,27 +620,29 @@ function PartyDancer({
           />
         </mesh>
 
-        {/* Subtle Coral Harness Belt / Cross Strap (Cute + Edgy BDSM touch) */}
+        {/* Subtle Coral Harness Belt / Cross Strap */}
         <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.125, 0.018, 6, 12]} />
+          <torusGeometry args={[0.125, 0.018, 5, 10]} />
           <meshStandardMaterial
             color={spec.accent}
             emissive={spec.accent}
             emissiveIntensity={0.22}
           />
         </mesh>
-        <mesh position={[0, 0.25, 0]} rotation={[0.45, 0, 0.35]}>
-          <torusGeometry args={[0.132, 0.014, 6, 12]} />
-          <meshStandardMaterial color={spec.accent} roughness={0.3} />
-        </mesh>
+        {!lowQuality && (
+          <mesh position={[0, 0.25, 0]} rotation={[0.45, 0, 0.35]}>
+            <torusGeometry args={[0.132, 0.014, 5, 10]} />
+            <meshStandardMaterial color={spec.accent} roughness={0.3} />
+          </mesh>
+        )}
 
         {/* Choker Collar */}
         <mesh position={[0, 0.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.075, 0.018, 6, 12]} />
+          <torusGeometry args={[0.075, 0.018, 5, 10]} />
           <meshStandardMaterial color="#0a0a0d" roughness={0.15} metalness={0.4} />
         </mesh>
 
-        {/* Left & Right Arms (Glossy Gloves) */}
+        {/* Left & Right Arms */}
         <mesh ref={leftArmRef} position={[-0.18, 0.33, 0]}>
           <cylinderGeometry args={[0.036, 0.032, 0.34, 6]} />
           <meshStandardMaterial color="#0b0b0e" roughness={0.14} metalness={0.35} />
@@ -408,23 +655,22 @@ function PartyDancer({
         {/* Head + Cute Hair / Ears */}
         <group ref={headRef} position={[0, 0.56, 0]}>
           <mesh>
-            <icosahedronGeometry args={[0.15, 1]} />
+            <icosahedronGeometry args={[0.15, headDetail]} />
             <meshStandardMaterial color={spec.skin} flatShading roughness={0.65} />
           </mesh>
-          {/* Hair Cap */}
           <mesh position={[0, 0.05, -0.02]}>
-            <icosahedronGeometry args={[0.155, 1]} />
+            <icosahedronGeometry args={[0.155, headDetail]} />
             <meshStandardMaterial color={spec.hairColor} flatShading roughness={0.7} />
           </mesh>
 
           {spec.hairStyle === "buns" && (
             <>
               <mesh position={[-0.12, 0.17, -0.02]}>
-                <icosahedronGeometry args={[0.075, 1]} />
+                <icosahedronGeometry args={[0.075, headDetail]} />
                 <meshStandardMaterial color={spec.hairColor} flatShading />
               </mesh>
               <mesh position={[0.12, 0.17, -0.02]}>
-                <icosahedronGeometry args={[0.075, 1]} />
+                <icosahedronGeometry args={[0.075, headDetail]} />
                 <meshStandardMaterial color={spec.hairColor} flatShading />
               </mesh>
             </>
@@ -452,23 +698,13 @@ function PartyDancer({
         </group>
       </group>
       {showLabel && label && (
-        <Html
-          position={[0, 1.42, 0]}
-          center
-          distanceFactor={12}
-          zIndexRange={[5, 0]}
-          style={{ pointerEvents: "none" }}
-        >
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap shadow-sm select-none ${
-              spec.role === "dj"
-                ? "bg-[#ff7aa8] text-[#231526] font-semibold border border-white/50"
-                : "bg-[#231526]/80 text-[#fff3eb] border border-white/25"
-            }`}
-          >
-            {label}
-          </span>
-        </Html>
+        <SpriteLabel
+          text={label}
+          y={1.48}
+          variant={spec.role === "dj" ? "dj" : "guest"}
+          scaleHeight={spec.role === "dj" ? 0.34 : 0.29}
+          lowQuality={lowQuality}
+        />
       )}
     </group>
   );
@@ -476,15 +712,26 @@ function PartyDancer({
 
 function FloatingIslandScene({
   isMobile,
+  lowQuality,
+  onDropQuality,
   guests,
   showLabels,
 }: {
   isMobile: boolean;
+  lowQuality: boolean;
+  onDropQuality: () => void;
   guests: IslandGuest[];
   showLabels: boolean;
 }) {
   const islandGroupRef = useRef<THREE.Group>(null);
   const stageLightRef = useRef<THREE.PointLight>(null);
+  const { gl } = useThree();
+
+  const perfRef = useRef({
+    frames: 0,
+    accumDelta: 0,
+    downgraded: lowQuality,
+  });
 
   const assignedDancers = useMemo(() => {
     const usedIds = new Set<number>([0]);
@@ -521,11 +768,12 @@ function FloatingIslandScene({
       return {
         spec: entry?.hairStyle ? { ...d, hairStyle: entry.hairStyle } : d,
         label: entry?.label,
+        isInDanceFloor: Boolean(entry && d.id !== 0),
       };
     });
   }, [guests]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const music = window.__musicData || { low: 0, mid: 0, high: 0, total: 0 };
     const t = clock.getElapsedTime();
 
@@ -536,13 +784,32 @@ function FloatingIslandScene({
     if (stageLightRef.current) {
       stageLightRef.current.intensity = 2.5 + (music.low / 255) * 6.5;
     }
+
+    // Adaptive low-end FPS watchdog on mobile
+    if (isMobile && !perfRef.current.downgraded && delta < 0.25) {
+      perfRef.current.frames += 1;
+      perfRef.current.accumDelta += delta;
+      if (perfRef.current.frames >= 50) {
+        const avgDelta = perfRef.current.accumDelta / perfRef.current.frames;
+        if (avgDelta > 0.025) {
+          // Below ~40 FPS: step down pixel ratio & geometry detail for fluidity
+          perfRef.current.downgraded = true;
+          gl.setPixelRatio(0.75);
+          onDropQuality();
+        }
+        perfRef.current.frames = 0;
+        perfRef.current.accumDelta = 0;
+      }
+    }
   });
 
   return (
     <>
       <ambientLight intensity={1.15} color="#f5d5e0" />
       <directionalLight position={[10, 14, 8]} intensity={1.7} color="#ffe0d2" />
-      <directionalLight position={[-10, 6, -8]} intensity={0.8} color="#9d7ca5" />
+      {!lowQuality && (
+        <directionalLight position={[-10, 6, -8]} intensity={0.8} color="#9d7ca5" />
+      )}
       <pointLight
         ref={stageLightRef}
         position={[0, 3.2, 0]}
@@ -551,9 +818,9 @@ function FloatingIslandScene({
         color="#ff68a2"
       />
 
-      <DistantMountains />
-      <CoralRainbow />
-      <LowPolyClouds />
+      <DistantMountains lowQuality={lowQuality} />
+      <CoralRainbow lowQuality={lowQuality} />
+      <LowPolyClouds lowQuality={lowQuality} />
 
       {/* FLOATING CORAL PARTY ISLAND */}
       <group ref={islandGroupRef} position={[isMobile ? 0 : 0.9, -1.0, 0]}>
@@ -571,13 +838,13 @@ function FloatingIslandScene({
 
         {/* Glossy Dark Plum/Black Center Dance Floor */}
         <mesh position={[0, 0.18, 0.1]}>
-          <cylinderGeometry args={[2.55, 2.6, 0.06, 24]} />
+          <cylinderGeometry args={[2.55, 2.6, 0.06, lowQuality ? 16 : 24]} />
           <meshStandardMaterial color="#241322" roughness={0.18} metalness={0.3} />
         </mesh>
 
         {/* Coral Neon Dance Floor Rim */}
         <mesh position={[0, 0.19, 0.1]} rotation={[-Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.55, 0.045, 8, 36]} />
+          <torusGeometry args={[2.55, 0.045, 6, lowQuality ? 22 : 36]} />
           <meshStandardMaterial
             color="#ff7aa8"
             emissive="#ff7aa8"
@@ -587,11 +854,11 @@ function FloatingIslandScene({
 
         {/* Sleek Chrome Center Pole (Caño) */}
         <mesh position={[0, 1.55, 0.1]}>
-          <cylinderGeometry args={[0.045, 0.045, 2.8, 12]} />
+          <cylinderGeometry args={[0.045, 0.045, 2.8, lowQuality ? 8 : 12]} />
           <meshStandardMaterial color="#f5f5f7" metalness={0.95} roughness={0.08} />
         </mesh>
         <mesh position={[0, 2.95, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.25, 0.025, 8, 24]} />
+          <torusGeometry args={[0.25, 0.025, 6, lowQuality ? 14 : 24]} />
           <meshStandardMaterial
             color="#ff9fc9"
             emissive="#ff9fc9"
@@ -616,11 +883,11 @@ function FloatingIslandScene({
         </group>
 
         {/* Coral Sakura Low-Poly Trees & Rocks */}
-        <SakuraTree position={[-4.0, 0.15, -1.6]} scale={1.1} />
-        <SakuraTree position={[4.1, 0.15, -1.2]} scale={1.15} />
-        <SakuraTree position={[3.6, 0.15, 2.2]} scale={0.9} />
-        <SakuraTree position={[-3.7, 0.15, 1.9]} scale={0.95} />
-        <SakuraTree position={[1.8, 0.15, -4.0]} scale={1.0} />
+        <SakuraTree position={[-4.0, 0.15, -1.6]} scale={1.1} lowQuality={lowQuality} />
+        <SakuraTree position={[4.1, 0.15, -1.2]} scale={1.15} lowQuality={lowQuality} />
+        <SakuraTree position={[3.6, 0.15, 2.2]} scale={0.9} lowQuality={lowQuality} />
+        <SakuraTree position={[-3.7, 0.15, 1.9]} scale={0.95} lowQuality={lowQuality} />
+        <SakuraTree position={[1.8, 0.15, -4.0]} scale={1.0} lowQuality={lowQuality} />
 
         {/* Low-Poly Pastel Rocks */}
         <mesh position={[-2.8, 0.65, -3.5]}>
@@ -633,18 +900,25 @@ function FloatingIslandScene({
         </mesh>
 
         {/* 15 Audio-Reactive Dancers */}
-        {assignedDancers.map(({ spec, label }) => (
+        {assignedDancers.map(({ spec, label, isInDanceFloor }) => (
           <PartyDancer
             key={spec.id}
             spec={spec}
             label={label}
+            isInDanceFloor={isInDanceFloor}
             showLabel={showLabels}
+            lowQuality={lowQuality}
           />
         ))}
 
         {/* 5 Cute Michis */}
         {MICHIS.map((m, idx) => (
-          <CuteMichi key={idx} {...m} showLabel={showLabels} />
+          <CuteMichi
+            key={idx}
+            {...m}
+            showLabel={showLabels}
+            lowQuality={lowQuality}
+          />
         ))}
       </group>
 
@@ -677,16 +951,26 @@ export default function CoralPartyIsland({
   guests?: IslandGuest[];
   showLabels?: boolean;
 }) {
+  const hardwareLowEnd = useLowEndDevice();
+  const [adaptiveLow, setAdaptiveLow] = useState(false);
+  const lowQuality = hardwareLowEnd || adaptiveLow;
+
   return (
     <div className="w-full h-full">
       <Canvas
-        dpr={isMobile ? 1 : [1, 1.5]}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        dpr={lowQuality ? 0.75 : isMobile ? 0.9 : [1, 1.5]}
+        gl={{
+          antialias: !lowQuality,
+          alpha: true,
+          powerPreference: lowQuality ? "default" : "high-performance",
+        }}
         camera={{ position: [0, 3.8, isMobile ? 17.5 : 13.8], fov: 46 }}
         style={{ width: "100%", height: "100%" }}
       >
         <FloatingIslandScene
           isMobile={isMobile}
+          lowQuality={lowQuality}
+          onDropQuality={() => setAdaptiveLow(true)}
           guests={guests}
           showLabels={showLabels}
         />
