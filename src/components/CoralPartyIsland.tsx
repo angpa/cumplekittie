@@ -5,6 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Html } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
+import { IslandGuest } from "@/lib/avatars";
 
 interface DancerSpec {
   id: number;
@@ -475,15 +476,54 @@ function PartyDancer({
 
 function FloatingIslandScene({
   isMobile,
-  guestNames,
+  guests,
   showLabels,
 }: {
   isMobile: boolean;
-  guestNames: string[];
+  guests: IslandGuest[];
   showLabels: boolean;
 }) {
   const islandGroupRef = useRef<THREE.Group>(null);
   const stageLightRef = useRef<THREE.PointLight>(null);
+
+  const assignedDancers = useMemo(() => {
+    const usedIds = new Set<number>([0]);
+    const assignments = new Map<
+      number,
+      { label: string; hairStyle?: DancerSpec["hairStyle"] }
+    >();
+    assignments.set(0, { label: "Kittie" });
+
+    const pool = DANCERS.slice(1);
+    for (const guest of guests) {
+      const preferred =
+        guest.avatar ||
+        (guest.name.trim().toLowerCase() === "pablo" ? "bob" : null);
+
+      let chosen = preferred
+        ? pool.find((d) => !usedIds.has(d.id) && d.hairStyle === preferred)
+        : undefined;
+
+      if (!chosen) {
+        chosen = pool.find((d) => !usedIds.has(d.id));
+      }
+
+      if (!chosen) break;
+      usedIds.add(chosen.id);
+      assignments.set(chosen.id, {
+        label: guest.name,
+        hairStyle: preferred ?? chosen.hairStyle,
+      });
+    }
+
+    return DANCERS.map((d) => {
+      const entry = assignments.get(d.id);
+      return {
+        spec: entry?.hairStyle ? { ...d, hairStyle: entry.hairStyle } : d,
+        label: entry?.label,
+      };
+    });
+  }, [guests]);
 
   useFrame(({ clock }) => {
     const music = window.__musicData || { low: 0, mid: 0, high: 0, total: 0 };
@@ -593,17 +633,14 @@ function FloatingIslandScene({
         </mesh>
 
         {/* 15 Audio-Reactive Dancers */}
-        {DANCERS.map((d, idx) => {
-          const label = d.role === "dj" ? "Kittie" : guestNames[idx - 1];
-          return (
-            <PartyDancer
-              key={d.id}
-              spec={d}
-              label={label}
-              showLabel={showLabels}
-            />
-          );
-        })}
+        {assignedDancers.map(({ spec, label }) => (
+          <PartyDancer
+            key={spec.id}
+            spec={spec}
+            label={label}
+            showLabel={showLabels}
+          />
+        ))}
 
         {/* 5 Cute Michis */}
         {MICHIS.map((m, idx) => (
@@ -633,11 +670,11 @@ function FloatingIslandScene({
 
 export default function CoralPartyIsland({
   isMobile = false,
-  guestNames = ["Pablo"],
+  guests = [{ name: "Pablo", avatar: "bob" }],
   showLabels = false,
 }: {
   isMobile?: boolean;
-  guestNames?: string[];
+  guests?: IslandGuest[];
   showLabels?: boolean;
 }) {
   return (
@@ -650,7 +687,7 @@ export default function CoralPartyIsland({
       >
         <FloatingIslandScene
           isMobile={isMobile}
-          guestNames={guestNames}
+          guests={guests}
           showLabels={showLabels}
         />
       </Canvas>

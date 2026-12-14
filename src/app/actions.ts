@@ -1,7 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache';
-import { addGuest } from '@/lib/guestStore';
+import { addGuest, deleteGuest } from '@/lib/guestStore';
+import { normalizeAvatarStyle } from '@/lib/avatars';
 import { notifyGuestConfirmation } from '@/lib/notifyEmail';
 
 export async function submitRSVP(formData: FormData) {
@@ -9,6 +10,9 @@ export async function submitRSVP(formData: FormData) {
   const nombre = rawNombre.trim().replace(/\banabella\b/gi, 'Anabella');
   const cancion = (formData.get('cancion') as string | null) ?? '';
   const bebida = (formData.get('bebida') as string | null) ?? '';
+  const avatar = normalizeAvatarStyle(
+    (formData.get('avatar') as string | null) ?? null
+  );
 
   if (!nombre || nombre.trim().length < 2) {
     return {
@@ -19,11 +23,12 @@ export async function submitRSVP(formData: FormData) {
   }
 
   try {
-    await addGuest(nombre, cancion, bebida);
+    await addGuest(nombre, cancion, bebida, avatar);
     const notifyResult = await notifyGuestConfirmation({
       name: nombre,
       song: cancion,
       drink: bebida,
+      avatar,
       confirmedAt: new Date(),
     });
     revalidatePath('/lista');
@@ -40,4 +45,19 @@ export async function submitRSVP(formData: FormData) {
       message: 'No pudimos guardar tu confirmación. Probá de nuevo en un instante.',
     };
   }
+}
+
+export async function removeGuestAction(formData: FormData) {
+  const pin = (formData.get('pin') as string | null) ?? '';
+  const idRaw = (formData.get('id') as string | null) ?? '';
+
+  if (pin !== 'kittie2026' && pin !== 'kittie2024') {
+    return;
+  }
+
+  const id = Number(idRaw);
+  if (!Number.isFinite(id)) return;
+
+  await deleteGuest(id);
+  revalidatePath('/lista');
 }

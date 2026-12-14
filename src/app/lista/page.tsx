@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { listGuests } from '@/lib/guestStore';
+import { getAvatarLabel } from '@/lib/avatars';
+import { removeGuestAction } from '../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,7 +61,9 @@ export default async function ListaPage({
               <tr>
                 <th className="p-4">#</th>
                 <th className="p-4">Nombre</th>
+                <th className="p-4 hidden sm:table-cell">Avatar</th>
                 <th className="p-4 text-right">Confirmado</th>
+                <th className="p-4 text-right">Acción</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10 text-sm">
@@ -69,6 +73,9 @@ export default async function ListaPage({
                     {String(guests.length - i).padStart(2, '0')}
                   </td>
                   <td className="p-4 font-medium">{guest.name}</td>
+                  <td className="p-4 hidden sm:table-cell text-xs text-[#e7d3dc]/85">
+                    {getAvatarLabel(guest.avatar)}
+                  </td>
                   <td className="p-4 text-right text-xs text-[#e7d3dc]/70">
                     {new Date(guest.created_at).toLocaleString('es-AR', {
                       timeZone: 'America/Argentina/Buenos_Aires',
@@ -78,11 +85,23 @@ export default async function ListaPage({
                       minute: '2-digit',
                     })}
                   </td>
+                  <td className="p-4 text-right">
+                    <form action={removeGuestAction}>
+                      <input type="hidden" name="pin" value={String(pin)} />
+                      <input type="hidden" name="id" value={String(guest.id)} />
+                      <button
+                        type="submit"
+                        className="text-xs text-[#ffb4b4] hover:text-white hover:underline cursor-pointer"
+                      >
+                        Eliminar
+                      </button>
+                    </form>
+                  </td>
                 </tr>
               ))}
               {guests.length === 0 && (
                 <tr>
-                  <td colSpan={3} className="p-10 text-center text-[#e7d3dc]/60">
+                  <td colSpan={5} className="p-10 text-center text-[#e7d3dc]/60">
                     Todavía no hay confirmaciones registradas.
                   </td>
                 </tr>

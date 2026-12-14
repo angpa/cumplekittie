@@ -4,6 +4,12 @@ import { useState, useRef, useEffect } from "react";
 import CoralPartyIsland from "@/components/CoralPartyIsland";
 import { useMusicReactive } from "@/hooks/useMusicReactive";
 import { useMobile } from "@/hooks/useMobile";
+import {
+  AVATAR_OPTIONS,
+  AvatarStyle,
+  IslandGuest,
+  getAvatarLabel,
+} from "@/lib/avatars";
 import { submitRSVP } from "./actions";
 
 const TOTAL_SLIDES = 3;
@@ -24,20 +30,23 @@ export default function CumpleAnabellaCoralIsland() {
 
   // RSVP State
   const [nombre, setNombre] = useState("");
+  const [avatar, setAvatar] = useState<AvatarStyle>("ears");
   const [nombreTouched, setNombreTouched] = useState(false);
   const [nombreError, setNombreError] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [enviado, setEnviado] = useState(false);
   const [passCode, setPassCode] = useState("");
   const [loading, setLoading] = useState(false);
-  const [guestNames, setGuestNames] = useState<string[]>(["Pablo"]);
+  const [islandGuests, setIslandGuests] = useState<IslandGuest[]>([
+    { name: "Pablo", avatar: "bob" },
+  ]);
 
   useEffect(() => {
     fetch("/api/guests")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && Array.isArray(data.names) && data.names.length > 0) {
-          setGuestNames(data.names);
+        if (data && Array.isArray(data.guests) && data.guests.length > 0) {
+          setIslandGuests(data.guests);
         }
       })
       .catch(() => {});
@@ -94,15 +103,18 @@ export default function CumpleAnabellaCoralIsland() {
     try {
       const formData = new FormData();
       formData.append("nombre", formattedNombre);
+      formData.append("avatar", avatar);
 
       const result = await submitRSVP(formData);
       if (result.success) {
         setPassCode(Math.random().toString(36).substring(2, 7).toUpperCase());
         setEnviado(true);
-        setGuestNames((prev) =>
-          prev.some((n) => n.toLowerCase() === formattedNombre.toLowerCase())
+        setIslandGuests((prev) =>
+          prev.some(
+            (g) => g.name.toLowerCase() === formattedNombre.toLowerCase()
+          )
             ? prev
-            : [...prev, formattedNombre]
+            : [...prev, { name: formattedNombre, avatar }]
         );
 
         if (!result.emailSent) {
@@ -114,6 +126,7 @@ export default function CumpleAnabellaCoralIsland() {
             },
             body: JSON.stringify({
               Nombre: formattedNombre,
+              Avatar: getAvatarLabel(avatar),
               Evento: "Cumple de Anabella 2026",
               _subject: "Confirmación Cumple de Anabella 2026 ✨",
               _cc: "fanabellaf@gmail.com",
@@ -149,7 +162,7 @@ export default function CumpleAnabellaCoralIsland() {
       <div className="fixed inset-0 z-0">
         <CoralPartyIsland
           isMobile={isMobile}
-          guestNames={guestNames}
+          guests={islandGuests}
           showLabels={entered}
         />
       </div>
@@ -378,6 +391,42 @@ export default function CumpleAnabellaCoralIsland() {
                           {nombreError}
                         </p>
                       )}
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-xs uppercase tracking-wider text-[#e7d3dc]">
+                        Elegí tu avatar
+                      </span>
+                      <div
+                        role="group"
+                        aria-label="Elegir avatar en la isla"
+                        className="grid grid-cols-2 gap-1.5"
+                      >
+                        {AVATAR_OPTIONS.map((opt) => {
+                          const selected = avatar === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setAvatar(opt.id)}
+                              aria-pressed={selected}
+                              className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs transition-colors cursor-pointer ${
+                                selected
+                                  ? "bg-[#ff7aa8]/25 border-[#ff9fc9] text-white font-semibold"
+                                  : "bg-[#1a0f1d]/70 border-white/15 text-[#e7d3dc]/85 hover:border-white/35"
+                              }`}
+                            >
+                              <span
+                                className="w-3 h-3 rounded-full shrink-0 border border-white/40"
+                                style={{
+                                  background: `linear-gradient(135deg, ${opt.hairColor} 50%, ${opt.accent} 50%)`,
+                                }}
+                              />
+                              <span className="truncate">{opt.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     {serverError && (

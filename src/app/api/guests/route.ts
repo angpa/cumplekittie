@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server';
-import { listGuestNames } from '@/lib/guestStore';
+import { listIslandGuests } from '@/lib/guestStore';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const names = await listGuestNames();
-    return NextResponse.json({ names });
+    const guests = await listIslandGuests();
+    return NextResponse.json({
+      guests,
+      names: guests.map((g) => g.name),
+    });
   } catch {
-    return NextResponse.json({ names: ['Pablo'] });
+    return NextResponse.json({
+      guests: [{ name: 'Pablo', avatar: 'bob' }],
+      names: ['Pablo'],
+    });
   }
 }

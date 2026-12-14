@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { getAvatarLabel } from './avatars';
 
 export const DEFAULT_NOTIFY_RECIPIENTS = [
   'fanabellaf@gmail.com',
@@ -9,6 +10,7 @@ export interface GuestNotificationPayload {
   name: string;
   song?: string | null;
   drink?: string | null;
+  avatar?: string | null;
   confirmedAt?: Date;
 }
 
@@ -52,6 +54,7 @@ function buildEmailContent(payload: GuestNotificationPayload) {
 
   const cleanSong = payload.song?.trim() || null;
   const cleanDrink = payload.drink?.trim() || null;
+  const cleanAvatar = payload.avatar ? getAvatarLabel(payload.avatar) : null;
 
   const subject = `Nueva confirmación: ${payload.name} — Cumple de Anabella 2026`;
 
@@ -59,6 +62,7 @@ function buildEmailContent(payload: GuestNotificationPayload) {
     '¡Hay una nueva confirmación para el Cumple de Anabella 2026!',
     '',
     `Invitado/a: ${payload.name}`,
+    ...(cleanAvatar ? [`Avatar en la isla: ${cleanAvatar}`] : []),
     ...(cleanSong ? [`Canción sugerida: ${cleanSong}`] : []),
     ...(cleanDrink ? [`Bebida: ${cleanDrink}`] : []),
     `Fecha y hora (AR): ${formattedDate}`,
@@ -67,6 +71,9 @@ function buildEmailContent(payload: GuestNotificationPayload) {
   ];
 
   const optionalRows = [
+    cleanAvatar
+      ? `<tr><td style="padding:8px 12px;color:#b89eb0;font-size:13px;">Avatar</td><td style="padding:8px 12px;color:#fff3eb;font-size:14px;">${escapeHtml(cleanAvatar)}</td></tr>`
+      : '',
     cleanSong
       ? `<tr><td style="padding:8px 12px;color:#b89eb0;font-size:13px;">Canción</td><td style="padding:8px 12px;color:#fff3eb;font-size:14px;">${escapeHtml(cleanSong)}</td></tr>`
       : '',
