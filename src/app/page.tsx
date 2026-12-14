@@ -201,23 +201,23 @@ const AUDIO_TRACKS: {
   {
     id: "jeans",
     code: "TRK 01",
-    title: "JEANS // COLDWAVE SEQUENCER",
-    bpm: "126 BPM",
-    desc: "Bajo analógico F#m + arpegio New Wave + snare gated",
+    title: "BOY HARSHER — JEANS",
+    bpm: "03:36",
+    desc: "Tema oficial del video · Get Mean (2026)",
   },
   {
     id: "classic",
     code: "TRK 02",
-    title: "BUT NOT TONIGHT // CLASSIC",
-    bpm: "120 BPM",
-    desc: "Depeche Mode · Archivo original de Cumple Kittie",
+    title: "BUT NOT TONIGHT — DEPECHE MODE",
+    bpm: "04:15",
+    desc: "Archivo clásico de Cumple Kittie",
   },
   {
-    id: "industrial",
+    id: "synth",
     code: "TRK 03",
-    title: "NUDE CLUB // DARKROOM PULSE",
-    bpm: "118 BPM",
-    desc: "EBM minimalista de club subterráneo",
+    title: "LIVE COLDWAVE SYNTH (126 BPM)",
+    bpm: "LIVE",
+    desc: "Secuenciador analógico interactivo en navegador",
   },
 ];
 
@@ -330,7 +330,7 @@ export default function BoyHarsherCumpleKittie2026() {
   const enterWithAudio = () => {
     setEntered(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    startDefaultTrack();
+    startDefaultTrack(audioRef.current);
   };
 
   const enterMuted = () => {
@@ -421,10 +421,10 @@ export default function BoyHarsherCumpleKittie2026() {
       <div className="kodak-grain fixed inset-0 z-30" aria-hidden="true" />
       <div className="venetian-slats fixed inset-0 z-10" aria-hidden="true" />
 
-      {/* Classic Audio Fallback Element */}
+      {/* Primary Audio Element (Default: /audio/Jeans.mp3) */}
       <audio
         ref={audioRef}
-        src="/audio/ButNotTonight.mp3"
+        src="/audio/Jeans.mp3"
         loop
         muted
         playsInline
@@ -467,7 +467,7 @@ export default function BoyHarsherCumpleKittie2026() {
                   onClick={enterWithAudio}
                   className="latex-gloss w-full min-h-[50px] px-6 py-3.5 text-white font-bh-mono text-xs uppercase tracking-[0.24em] border border-[#3f6eb8] cursor-pointer"
                 >
-                  ▶ POWER ON // ENGAGE 126 BPM SYNTH
+                  ▶ POWER ON // PLAY BOY HARSHER - JEANS
                 </button>
                 <button
                   type="button"
@@ -592,7 +592,7 @@ export default function BoyHarsherCumpleKittie2026() {
               aria-label={isPlaying ? "Pausar audio" : "Reproducir audio"}
               className="min-h-[36px] px-3 py-1 border border-[var(--studio-ink)] bg-[var(--studio-surface)] font-bh-mono text-[11px] uppercase tracking-wider hover:bg-[var(--studio-ink)] hover:text-[var(--studio-bg)] transition-colors cursor-pointer"
             >
-              {isPlaying ? "❚❚ MUTE" : "▶ SYNTH"}
+              {isPlaying ? "❚❚ PAUSE" : "▶ JEANS"}
             </button>
           </div>
         </div>
@@ -679,7 +679,7 @@ export default function BoyHarsherCumpleKittie2026() {
                   onClick={() => togglePlayback(audioRef.current)}
                   className="inline-flex items-center justify-center min-h-[50px] px-6 py-3.5 bg-[var(--studio-surface)] text-[var(--studio-ink)] border-2 border-[var(--studio-ink)] font-bh-mono text-xs uppercase tracking-[0.2em] hover:bg-[var(--studio-ink)] hover:text-[var(--studio-bg)] transition-colors cursor-pointer"
                 >
-                  {isPlaying ? "❚❚ Pausar Beat 126 BPM" : "▶ Activar Beat 126 BPM"}
+                  {isPlaying ? "❚❚ Pausar Música" : "▶ Escuchar Boy Harsher — Jeans"}
                 </button>
               </div>
             </div>
@@ -920,15 +920,20 @@ export default function BoyHarsherCumpleKittie2026() {
                 })}
               </div>
 
-              {/* Live Synth Stem Toggles (when on synth tracks) */}
+              {/* Live Synth Stem Toggles */}
               <div className="border-t border-[var(--studio-border)] pt-5 flex flex-wrap items-center justify-between gap-3">
                 <span className="font-bh-mono text-[11px] uppercase tracking-wider text-[var(--studio-muted)]">
-                  LIVE STEMS (SYNTH):
+                  LIVE STEMS (TRK 03 SYNTH):
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setKickEnabled((k) => !k)}
+                    onClick={() => {
+                      setKickEnabled((k) => !k);
+                      if (trackMode !== "synth") {
+                        switchTrack("synth", audioRef.current);
+                      }
+                    }}
                     aria-pressed={kickEnabled}
                     className={`px-3 py-1.5 font-bh-mono text-xs border cursor-pointer ${
                       kickEnabled
@@ -940,7 +945,12 @@ export default function BoyHarsherCumpleKittie2026() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setArpEnabled((a) => !a)}
+                    onClick={() => {
+                      setArpEnabled((a) => !a);
+                      if (trackMode !== "synth") {
+                        switchTrack("synth", audioRef.current);
+                      }
+                    }}
                     aria-pressed={arpEnabled}
                     className={`px-3 py-1.5 font-bh-mono text-xs border cursor-pointer ${
                       arpEnabled

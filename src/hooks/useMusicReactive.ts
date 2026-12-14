@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 
-export type TrackMode = "jeans" | "classic" | "industrial";
+export type TrackMode = "jeans" | "classic" | "synth";
 
 export interface AudioLevels {
   low: number;
@@ -15,7 +15,12 @@ declare global {
   }
 }
 
-// Boy Harsher "Jeans" / Coldwave 126 BPM 16-step minor analog patterns (F#m)
+const TRACK_SRCS: Record<"jeans" | "classic", string> = {
+  jeans: "/audio/Jeans.mp3",
+  classic: "/audio/ButNotTonight.mp3",
+};
+
+// Optional live 126 BPM Coldwave Synth pattern
 const BASS_STEPS_JEANS = [
   92.5, 92.5, 185.0, 92.5, 110.0, 110.0, 123.47, 110.0,
   73.42, 73.42, 146.83, 73.42, 82.41, 82.41, 164.81, 82.41,
@@ -24,11 +29,6 @@ const BASS_STEPS_JEANS = [
 const ARP_STEPS_JEANS = [
   369.99, 440.0, 554.37, 440.0, 369.99, 493.88, 554.37, 493.88,
   293.66, 369.99, 440.0, 369.99, 329.63, 440.0, 493.88, 440.0,
-];
-
-const BASS_STEPS_IND = [
-  65.41, 65.41, 0, 65.41, 77.78, 0, 65.41, 98.0,
-  65.41, 65.41, 0, 65.41, 73.42, 0, 87.31, 77.78,
 ];
 
 export function useMusicReactive() {
@@ -93,7 +93,6 @@ export function useMusicReactive() {
       audioContextRef.current = ctx;
       analyserRef.current = analyser;
 
-      // Pre-build short noise buffer for gated coldwave snare
       const len = Math.floor(ctx.sampleRate * 0.25);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const ch = buf.getChannelData(0);
@@ -124,169 +123,176 @@ export function useMusicReactive() {
     }
   }, []);
 
-  const startColdwaveSeq = useCallback(
-    (variant: "jeans" | "industrial") => {
-      const { ctx, analyser } = ensureContext();
+  const playAudioFile = useCallback(
+    (mode: "jeans" | "classic", audioElement: HTMLAudioElement | null) => {
+      if (!audioElement) return;
       stopSynth();
 
-      const master = ctx.createGain();
-      master.gain.value = 0.42;
-      master.connect(analyser);
-      masterGainRef.current = master;
+      const targetSrc = TRACK_SRCS[mode];
+      const currentPath = audioElement.getAttribute("src") || "";
 
-      let step = 0;
-      const stepMs = variant === "jeans" ? 119 : 128; // ~126 BPM 16th/8th feel
-
-      const triggerStep = () => {
-        if (!masterGainRef.current || !audioContextRef.current) return;
-        const now = ctx.currentTime;
-        const idx = step % 16;
-
-        // 1. Punchy EBM Kick on 0, 4, 8, 12
-        if (kickRef.current && idx % 4 === 0) {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(125, now);
-          osc.frequency.exponentialRampToValueAtTime(40, now + 0.11);
-          gain.gain.setValueAtTime(0.65, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          osc.connect(gain);
-          gain.connect(master);
-          osc.start(now);
-          osc.stop(now + 0.15);
-        }
-
-        // 2. Gated coldwave snare on 4 & 12
-        if (kickRef.current && (idx === 4 || idx === 12) && noiseBufferRef.current) {
-          const src = ctx.createBufferSource();
-          src.buffer = noiseBufferRef.current;
-          const bp = ctx.createBiquadFilter();
-          bp.type = "bandpass";
-          bp.frequency.setValueAtTime(1850, now);
-          bp.Q.setValueAtTime(0.9, now);
-          const gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          src.connect(bp);
-          bp.connect(gain);
-          gain.connect(master);
-          src.start(now);
-          src.stop(now + 0.15);
-        }
-
-        // 3. Driving analog bassline
-        const bassFreq =
-          variant === "jeans" ? BASS_STEPS_JEANS[idx] : BASS_STEPS_IND[idx];
-        if (bassFreq > 0) {
-          const osc = ctx.createOscillator();
-          const filter = ctx.createBiquadFilter();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(bassFreq, now);
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(variant === "jeans" ? 720 : 480, now);
-          filter.frequency.exponentialRampToValueAtTime(220, now + 0.1);
-          gain.gain.setValueAtTime(0.24, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(master);
-          osc.start(now);
-          osc.stop(now + 0.115);
-        }
-
-        // 4. Glassy New-Wave / Coldwave chorus arp (every 2nd step or Jeans bright synth)
-        if (arpRef.current && (variant === "jeans" || idx % 2 === 0)) {
-          const freq = ARP_STEPS_JEANS[idx];
-          const osc = ctx.createOscillator();
-          const osc2 = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc2.type = "sawtooth";
-          osc.frequency.setValueAtTime(freq, now);
-          osc2.frequency.setValueAtTime(freq * 1.004, now);
-          gain.gain.setValueAtTime(variant === "jeans" ? 0.1 : 0.05, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-          osc.connect(gain);
-          osc2.connect(gain);
-          gain.connect(master);
-          osc.start(now);
-          osc2.start(now);
-          osc.stop(now + 0.19);
-          osc2.stop(now + 0.19);
-        }
-
-        step++;
-      };
-
-      triggerStep();
-      stepIntervalRef.current = window.setInterval(triggerStep, stepMs);
-      startAnalyzerLoop();
-      setIsPlaying(true);
-      setTrackMode(variant);
-    },
-    [ensureContext, startAnalyzerLoop, stopSynth]
-  );
-
-  const startClassicAudio = useCallback(
-    (audioElement: HTMLAudioElement) => {
-      const { ctx, analyser } = ensureContext();
-      stopSynth();
-
-      if (!sourceRef.current) {
-        const source = ctx.createMediaElementSource(audioElement);
-        source.connect(analyser);
-        sourceRef.current = source;
+      if (currentPath !== targetSrc) {
+        audioElement.pause();
+        audioElement.setAttribute("src", targetSrc);
+        audioElement.load();
       }
 
       audioElement.muted = false;
+
+      // Connect Web Audio analyser safely if not connected yet
+      try {
+        const { ctx, analyser } = ensureContext();
+        if (!sourceRef.current) {
+          const source = ctx.createMediaElementSource(audioElement);
+          source.connect(analyser);
+          sourceRef.current = source;
+        }
+      } catch (e) {
+        console.warn("Web Audio connect note:", e);
+      }
+
       audioElement
         .play()
         .then(() => {
           startAnalyzerLoop();
           setIsPlaying(true);
-          setTrackMode("classic");
+          setTrackMode(mode);
         })
-        .catch((e) => console.log("Audio play failed:", e));
+        .catch((e) => console.error("Audio play failed:", e));
     },
     [ensureContext, startAnalyzerLoop, stopSynth]
   );
 
+  const startColdwaveSynth = useCallback(() => {
+    const { ctx, analyser } = ensureContext();
+    stopSynth();
+
+    const master = ctx.createGain();
+    master.gain.value = 0.42;
+    master.connect(analyser);
+    masterGainRef.current = master;
+
+    let step = 0;
+    const stepMs = 119;
+
+    const triggerStep = () => {
+      if (!masterGainRef.current || !audioContextRef.current) return;
+      const now = ctx.currentTime;
+      const idx = step % 16;
+
+      if (kickRef.current && idx % 4 === 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.11);
+        gain.gain.setValueAtTime(0.65, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      if (kickRef.current && (idx === 4 || idx === 12) && noiseBufferRef.current) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBufferRef.current;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(1850, now);
+        bp.Q.setValueAtTime(0.9, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(master);
+        src.start(now);
+        src.stop(now + 0.15);
+      }
+
+      const bassFreq = BASS_STEPS_JEANS[idx];
+      if (bassFreq > 0) {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(bassFreq, now);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(720, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + 0.1);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(master);
+        osc.start(now);
+        osc.stop(now + 0.115);
+      }
+
+      if (arpRef.current) {
+        const freq = ARP_STEPS_JEANS[idx];
+        const osc = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc2.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 1.004, now);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(master);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.19);
+        osc2.stop(now + 0.19);
+      }
+
+      step++;
+    };
+
+    triggerStep();
+    stepIntervalRef.current = window.setInterval(triggerStep, stepMs);
+    startAnalyzerLoop();
+    setIsPlaying(true);
+    setTrackMode("synth");
+  }, [ensureContext, startAnalyzerLoop, stopSynth]);
+
   const togglePlayback = useCallback(
     (audioElement: HTMLAudioElement | null) => {
       if (isPlaying) {
-        if (trackMode === "classic" && audioElement) {
-          audioElement.pause();
-        } else {
+        if (trackMode === "synth") {
           stopSynth();
+        } else if (audioElement) {
+          audioElement.pause();
         }
         setIsPlaying(false);
         if (window.__onMusicFrame) {
           window.__onMusicFrame({ low: 0, mid: 0, high: 0, total: 0 });
         }
       } else {
-        if (trackMode === "classic" && audioElement) {
-          startClassicAudio(audioElement);
+        if (trackMode === "synth") {
+          startColdwaveSynth();
         } else {
-          startColdwaveSeq(trackMode === "industrial" ? "industrial" : "jeans");
+          playAudioFile(trackMode, audioElement);
         }
       }
     },
-    [isPlaying, trackMode, startColdwaveSeq, startClassicAudio, stopSynth]
+    [isPlaying, trackMode, playAudioFile, startColdwaveSynth, stopSynth]
   );
 
   const switchTrack = useCallback(
     (nextMode: TrackMode, audioElement: HTMLAudioElement | null) => {
-      if (nextMode === "classic") {
-        stopSynth();
-        if (audioElement) startClassicAudio(audioElement);
-      } else {
+      if (nextMode === "synth") {
         if (audioElement) audioElement.pause();
-        startColdwaveSeq(nextMode);
+        startColdwaveSynth();
+      } else {
+        playAudioFile(nextMode, audioElement);
       }
     },
-    [startColdwaveSeq, startClassicAudio, stopSynth]
+    [playAudioFile, startColdwaveSynth]
   );
 
   useEffect(() => {
@@ -306,7 +312,8 @@ export function useMusicReactive() {
     arpEnabled,
     setKickEnabled,
     setArpEnabled,
-    startDefaultTrack: () => startColdwaveSeq("jeans"),
+    startDefaultTrack: (audioElement: HTMLAudioElement | null) =>
+      playAudioFile("jeans", audioElement),
     togglePlayback,
     switchTrack,
   };
