@@ -1,193 +1,38 @@
 @import "tailwindcss";
 
-/*
- * Boy Harsher - "Jeans" / Nude Club Scraped & Frame-Extracted Palette:
- * - Clinical Fluorescent Studio: #DDE3DF / #C9D2CE / #F0F3F1
- * - Glossy Black Latex: #08090B
- * - Title Card Cobalt Denim Blue: #3F6EB8
- * - Crimson Lipstick / Latex Glove: #B81623
- * - JVC CRT HUD Phosphor: #D4D86A & LED #3ED660
- * - Sunset Coral Accent: #E36544
- */
-:root,
-[data-studio="fluorescent"] {
-  --font-jeans-sans: "Anton";
-  --font-jeans-serif: "Bodoni Moda";
-  --font-bricolage: "Bricolage Grotesque";
-  --font-crt-mono: "JetBrains Mono";
-  --studio-bg: #dde3df;
-  --studio-surface: #eef2ef;
-  --studio-panel: #cfd7d2;
-  --studio-ink: #090a0c;
-  --studio-muted: #424b47;
-  --studio-cobalt: #3f6eb8;
-  --studio-crimson: #b81623;
-  --studio-border: rgba(9, 10, 12, 0.22);
-  --studio-accent-ink: #ffffff;
-}
-
-[data-studio="darkroom"] {
-  --studio-bg: #050507;
-  --studio-surface: #0e1014;
-  --studio-panel: #171a21;
-  --studio-ink: #edf1ee;
-  --studio-muted: #939da3;
-  --studio-cobalt: #4b7fd1;
-  --studio-crimson: #d91e2e;
-  --studio-border: rgba(237, 241, 238, 0.2);
-  --studio-accent-ink: #ffffff;
+:root {
+  --coral-sky-top: #2b1b2e;
+  --coral-sky-mid: #5d445b;
+  --coral-sky-bot: #b98395;
+  --coral-accent: #ff9fc9;
+  --coral-bright: #ff7aa8;
+  --coral-cream: #fff3eb;
+  --coral-muted: #e7d3dc;
 }
 
 body {
-  background-color: var(--studio-bg);
-  color: var(--studio-ink);
-  font-family: var(--font-bricolage), Helvetica, Arial, sans-serif;
-  transition: background-color 0.35s ease, color 0.3s ease;
-}
-
-/* Exact typography pairing from "BOY HARSHER / JEANS" title card */
-.font-bh-serif {
-  font-family: var(--font-jeans-serif), Georgia, serif;
-  text-transform: uppercase;
-  letter-spacing: -0.04em;
-}
-
-.font-bh-sans {
-  font-family: var(--font-jeans-sans), Impact, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-}
-
-.font-bh-grotesque {
-  font-family: var(--font-bricolage), Helvetica, Arial, sans-serif;
-}
-
-.font-bh-mono {
-  font-family: var(--font-crt-mono), monospace;
-}
-
-/* Glossy black latex specular sheen */
-.latex-gloss {
+  font-family: "Jost", system-ui, -apple-system, sans-serif;
   background: linear-gradient(
-    145deg,
-    #1c1f24 0%,
-    #050607 38%,
-    #0e1013 55%,
-    #040405 100%
+    180deg,
+    var(--coral-sky-top) 0%,
+    var(--coral-sky-mid) 52%,
+    var(--coral-sky-bot) 100%
   );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    0 14px 35px rgba(0, 0, 0, 0.32);
+  color: var(--coral-cream);
+  overflow-x: hidden;
 }
 
-.latex-gloss:hover {
+.fabulab-sky {
   background: linear-gradient(
-    145deg,
-    #282c33 0%,
-    #08090b 40%,
-    #16191f 62%,
-    #050507 100%
+    180deg,
+    #261829 0%,
+    #49324a 45%,
+    #8d5d73 78%,
+    #c6919d 100%
   );
-}
-
-/* Overhead fluorescent tube strip */
-.fluorescent-tube {
-  background: linear-gradient(180deg, #ffffff 0%, #e7f6ee 60%, #c8ded3 100%);
-  box-shadow: 0 0 18px rgba(230, 252, 240, 0.85), 0 4px 24px rgba(180, 220, 200, 0.45);
-}
-
-/* Venetian blinds subtle light slats */
-.venetian-slats {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 14px,
-    rgba(9, 10, 12, 0.03) 14px,
-    rgba(9, 10, 12, 0.03) 17px
-  );
-  pointer-events: none;
-}
-
-/* Authentic JVC PVM CRT Scanlines & Curvature */
-.crt-scanlines {
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%,
-    rgba(0, 0, 0, 0.24) 50%
-  ),
-  radial-gradient(
-    ellipse at center,
-    transparent 62%,
-    rgba(0, 0, 0, 0.48) 100%
-  );
-  background-size: 100% 3px, 100% 100%;
-  pointer-events: none;
-}
-
-/* Subtle 16mm Kodak film grain */
-.kodak-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
-
-/* Studio marquee & TV entry transition only when reduced motion is not preferred */
-@media (prefers-reduced-motion: no-preference) {
-  .studio-marquee {
-    animation: studioScroll 24s linear infinite;
-  }
-
-  .tv-dive-active {
-    animation: tvDiveIntoParty 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .party-reveal {
-    animation: partyFadeIn 0.7s ease-out forwards;
-  }
-}
-
-.studio-marquee-paused {
-  animation-play-state: paused !important;
-}
-
-@keyframes tvDiveIntoParty {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-    filter: brightness(1);
-  }
-  45% {
-    transform: scale(1.18);
-    opacity: 1;
-    filter: brightness(1.35) contrast(1.2);
-  }
-  100% {
-    transform: scale(2.1);
-    opacity: 0;
-    filter: brightness(2);
-  }
-}
-
-@keyframes partyFadeIn {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes studioScroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--studio-cobalt);
+  outline: 2px solid #ff9fc9;
   outline-offset: 3px;
 }

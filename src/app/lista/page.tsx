@@ -12,16 +12,14 @@ export default async function ListaPage({
 
   if (pin !== 'kittie2026' && pin !== 'kittie2024') {
     return (
-      <main className="min-h-screen bg-[#050507] text-[#edf1ee] flex flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md border-2 border-[#3f6eb8] bg-[#0e1014] p-8">
-          <p className="font-bh-mono text-xs uppercase tracking-[0.3em] text-[#d91e2e] mb-3">
+      <main className="min-h-screen fabulab-sky text-[#fff3eb] flex flex-col items-center justify-center p-6 text-center">
+        <div className="max-w-md rounded-3xl border border-[#ff9fc9]/30 bg-[#2b1b2e]/80 backdrop-blur-md p-8">
+          <p className="text-xs uppercase tracking-[0.28em] text-[#ff9fc9] mb-3">
             CUMPLE DE ANABELLA 2026
           </p>
-          <h1 className="font-bh-sans text-5xl text-[#3f6eb8] mb-3">
-            ACCESO PRIVADO
-          </h1>
-          <p className="font-bh-mono text-xs text-[#939da3]">
-            Esta lista de invitadxs está protegida.
+          <h1 className="text-3xl font-semibold mb-2">Acceso reservado</h1>
+          <p className="text-sm text-[#e7d3dc]/80">
+            Esta lista está protegida.
           </p>
         </div>
       </main>
@@ -31,62 +29,47 @@ export default async function ListaPage({
   const { guests, storage } = await listGuests();
 
   return (
-    <main className="min-h-screen bg-[#dde3df] text-[#090a0c] px-5 py-12 selection:bg-[#3f6eb8] selection:text-white">
-      <div className="max-w-5xl mx-auto">
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-[#090a0c] pb-6 mb-8">
+    <main className="min-h-screen fabulab-sky text-[#fff3eb] px-5 py-12 selection:bg-[#ff9fc9] selection:text-[#2b1b2e]">
+      <div className="max-w-3xl mx-auto">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-6 mb-8">
           <div>
-            <p className="font-bh-mono text-xs uppercase tracking-[0.28em] text-[#b81623] mb-2">
-              KITTIE 2026 · 20 DE DICIEMBRE
+            <p className="text-xs uppercase tracking-[0.28em] text-[#ff9fc9] mb-2">
+              20 DE DICIEMBRE · 22:30 HS
             </p>
-            <h1 className="font-bh-sans text-5xl md:text-6xl leading-none text-[#090a0c]">
-              LISTA DE ANABELLA
+            <h1 className="text-4xl md:text-5xl font-light tracking-tight">
+              Lista de <span className="font-semibold text-[#ff9fc9]">Anabella</span>
             </h1>
           </div>
           <div className="flex items-center gap-4">
-            <span className="font-bh-mono text-[11px] uppercase tracking-wider px-3 py-1 border border-[#090a0c] bg-[#eef2ef]">
-              {storage === 'postgres' ? 'DB ONLINE' : 'CLOUD RUN'}
+            <span className="text-[11px] uppercase tracking-wider px-3 py-1 rounded-full border border-white/20 bg-white/10">
+              {storage === 'postgres' ? 'DB' : 'Cloud Run'}
             </span>
             <Link
               href="/"
-              className="font-bh-mono text-xs uppercase tracking-widest text-[#3f6eb8] font-bold hover:underline underline-offset-4"
+              className="text-xs uppercase tracking-widest text-[#ff9fc9] hover:underline underline-offset-4"
             >
-              ← Volver a la Invitación
+              ← Invitación
             </Link>
           </div>
         </header>
 
-        <div className="border-2 border-[#090a0c] bg-[#eef2ef] shadow-[10px_10px_0px_#090a0c] overflow-x-auto">
+        <div className="rounded-3xl border border-white/15 bg-[#241627]/75 backdrop-blur-md overflow-hidden shadow-2xl">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-[#090a0c] text-[#edf1ee] font-bh-mono text-xs uppercase tracking-wider">
+            <thead className="bg-white/10 text-[#ff9fc9] text-xs uppercase tracking-wider">
               <tr>
                 <th className="p-4">#</th>
-                <th className="p-4">INVITADX</th>
-                <th className="p-4 hidden sm:table-cell">TEMA / DESEO</th>
-                <th className="p-4 hidden md:table-cell">BRINDIS / LOOK</th>
-                <th className="p-4 text-right">CONFIRMADO</th>
+                <th className="p-4">Nombre</th>
+                <th className="p-4 text-right">Confirmado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#090a0c]/15 text-sm">
+            <tbody className="divide-y divide-white/10 text-sm">
               {guests.map((guest, i) => (
-                <tr key={guest.id} className="hover:bg-[#cfd7d2]/60 transition-colors">
-                  <td className="p-4 font-bh-mono text-xs font-bold text-[#b81623]">
+                <tr key={guest.id} className="hover:bg-white/5 transition-colors">
+                  <td className="p-4 text-[#ff9fc9]/70">
                     {String(guests.length - i).padStart(2, '0')}
                   </td>
-                  <td className="p-4 font-bold">
-                    {guest.name}
-                    {guest.song && (
-                      <p className="sm:hidden font-bh-mono text-xs text-[#424b47] mt-1">
-                        ♪ {guest.song}
-                      </p>
-                    )}
-                  </td>
-                  <td className="p-4 hidden sm:table-cell font-bh-mono text-xs text-[#424b47]">
-                    {guest.song || '—'}
-                  </td>
-                  <td className="p-4 hidden md:table-cell font-bh-mono text-xs text-[#424b47]">
-                    {guest.drink || '—'}
-                  </td>
-                  <td className="p-4 text-right font-bh-mono text-xs text-[#424b47]">
+                  <td className="p-4 font-medium">{guest.name}</td>
+                  <td className="p-4 text-right text-xs text-[#e7d3dc]/70">
                     {new Date(guest.created_at).toLocaleString('es-AR', {
                       timeZone: 'America/Argentina/Buenos_Aires',
                       day: '2-digit',
@@ -99,10 +82,7 @@ export default async function ListaPage({
               ))}
               {guests.length === 0 && (
                 <tr>
-                  <td
-                    colSpan={5}
-                    className="p-12 text-center font-bh-mono text-sm text-[#424b47]"
-                  >
+                  <td colSpan={3} className="p-10 text-center text-[#e7d3dc]/60">
                     Todavía no hay confirmaciones registradas.
                   </td>
                 </tr>
@@ -111,8 +91,8 @@ export default async function ListaPage({
           </table>
         </div>
 
-        <footer className="mt-8 text-center font-bh-mono text-xs uppercase tracking-[0.25em] text-[#424b47]">
-          {`TOTAL CONFIRMADOS: ${guests.length} · AV. SANTA FE 2982`}
+        <footer className="mt-6 text-center text-xs tracking-widest text-[#e7d3dc]/70">
+          {`TOTAL: ${guests.length} · Av. Santa Fe 2982`}
         </footer>
       </div>
     </main>
