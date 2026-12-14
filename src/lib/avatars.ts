@@ -1,4 +1,4 @@
-export type AvatarStyle = "bob" | "ponytail" | "buns" | "ears";
+export type AvatarStyle = "bob" | "buns" | "ears" | "ears_buns";
 
 export interface AvatarOption {
   id: AvatarStyle;
@@ -22,13 +22,6 @@ export const AVATAR_OPTIONS: AvatarOption[] = [
     outfit: "denim",
   },
   {
-    id: "ponytail",
-    label: "Coleta",
-    hairColor: "#1a1418",
-    accent: "#e63973",
-    outfit: "latex",
-  },
-  {
     id: "buns",
     label: "Rodetes",
     hairColor: "#f7a3b8",
@@ -42,6 +35,13 @@ export const AVATAR_OPTIONS: AvatarOption[] = [
     accent: "#ff7aa8",
     outfit: "latex",
   },
+  {
+    id: "ears_buns",
+    label: "Orejitas y rodete",
+    hairColor: "#ff9fc9",
+    accent: "#e63973",
+    outfit: "latex",
+  },
 ];
 
 export function normalizeAvatarStyle(
@@ -49,9 +49,9 @@ export function normalizeAvatarStyle(
 ): AvatarStyle | null {
   if (
     value === "bob" ||
-    value === "ponytail" ||
     value === "buns" ||
-    value === "ears"
+    value === "ears" ||
+    value === "ears_buns"
   ) {
     return value;
   }

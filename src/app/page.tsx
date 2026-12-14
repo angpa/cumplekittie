@@ -410,7 +410,7 @@ export default function CumpleAnabellaCoralIsland() {
                               type="button"
                               onClick={() => setAvatar(opt.id)}
                               aria-pressed={selected}
-                              className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs transition-colors cursor-pointer ${
+                              className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border text-[11px] sm:text-xs transition-colors cursor-pointer ${
                                 selected
                                   ? "bg-[#ff7aa8]/25 border-[#ff9fc9] text-white font-semibold"
                                   : "bg-[#1a0f1d]/70 border-white/15 text-[#e7d3dc]/85 hover:border-white/35"

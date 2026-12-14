@@ -21,7 +21,7 @@ interface DancerSpec {
   accent: string;
   skin: string;
   hairColor: string;
-  hairStyle: "buns" | "ponytail" | "ears" | "bob";
+  hairStyle: "buns" | "ponytail" | "ears" | "bob" | "ears_buns";
   role: "dj" | "pole" | "crowd";
 }
 
@@ -189,8 +189,8 @@ const CORAL_RAINBOW_COLORS = [
 const DANCERS: DancerSpec[] = [
   // 0. DJ behind booth (Kittie)
   { id: 0, outX: 0, outZ: -3.45, outRotY: 0, inX: 0, inZ: -3.45, inRotY: 0, phase: 0.0, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "buns", role: "dj" },
-  // 1. Pole dancer (enters pole orbit when confirmed, chills outside otherwise)
-  { id: 1, outX: 2.85, outZ: 0.85, outRotY: -1.3, inX: 0.55, inZ: 0.1, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#1a1418", hairStyle: "ponytail", role: "pole" },
+  // 1. Front-right dancer (ears + rodete preset in pool)
+  { id: 1, outX: 2.85, outZ: 0.85, outRotY: -1.3, inX: 0.95, inZ: 0.35, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#ff9fc9", hairStyle: "ears_buns", role: "crowd" },
   // 2..14 Crowd dancers: outside positions -> inside dance floor positions
   { id: 2, outX: -2.85, outZ: 0.75, outRotY: 1.3, inX: -1.15, inZ: -0.75, inRotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
   { id: 3, outX: 2.75, outZ: -1.65, outRotY: -0.9, inX: 1.25, inZ: -0.7, inRotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
@@ -442,12 +442,14 @@ function PartyDancer({
   spec,
   label,
   isInDanceFloor,
+  isPoleDancer,
   showLabel,
   lowQuality,
 }: {
   spec: DancerSpec;
   label?: string;
   isInDanceFloor: boolean;
+  isPoleDancer: boolean;
   showLabel?: boolean;
   lowQuality: boolean;
 }) {
@@ -490,7 +492,7 @@ function PartyDancer({
     if (rootRef.current) {
       rootRef.current.position.y = 0.16 + bounce;
 
-      if (spec.role === "pole" && isInDanceFloor) {
+      if (isPoleDancer) {
         const angle = t * 1.15;
         const targetX = Math.cos(angle) * 0.55;
         const targetZ = 0.1 + Math.sin(angle) * 0.55;
@@ -546,7 +548,7 @@ function PartyDancer({
     }
 
     if (leftArmRef.current) {
-      if (spec.role === "pole" && isInDanceFloor) {
+      if (isPoleDancer) {
         leftArmRef.current.rotation.z = 2.2;
         leftArmRef.current.rotation.x =
           Math.cos(beatPhase) * (0.2 + midEnergy * 0.55);
@@ -695,6 +697,23 @@ function PartyDancer({
               <meshStandardMaterial color={spec.hairColor} flatShading />
             </mesh>
           )}
+
+          {spec.hairStyle === "ears_buns" && (
+            <>
+              <mesh position={[0, 0.16, -0.13]}>
+                <icosahedronGeometry args={[0.085, headDetail]} />
+                <meshStandardMaterial color={spec.hairColor} flatShading />
+              </mesh>
+              <mesh position={[-0.09, 0.19, 0.04]} rotation={[0, 0, 0.25]}>
+                <coneGeometry args={[0.05, 0.12, 4]} />
+                <meshStandardMaterial color={spec.accent} roughness={0.2} />
+              </mesh>
+              <mesh position={[0.09, 0.19, 0.04]} rotation={[0, 0, -0.25]}>
+                <coneGeometry args={[0.05, 0.12, 4]} />
+                <meshStandardMaterial color={spec.accent} roughness={0.2} />
+              </mesh>
+            </>
+          )}
         </group>
       </group>
       {showLabel && label && (
@@ -737,12 +756,16 @@ function FloatingIslandScene({
     const usedIds = new Set<number>([0]);
     const assignments = new Map<
       number,
-      { label: string; hairStyle?: DancerSpec["hairStyle"] }
+      {
+        label: string;
+        hairStyle?: DancerSpec["hairStyle"];
+        isPoleDancer: boolean;
+      }
     >();
-    assignments.set(0, { label: "Kittie" });
+    assignments.set(0, { label: "Kittie", isPoleDancer: false });
 
     const pool = DANCERS.slice(1);
-    for (const guest of guests) {
+    guests.forEach((guest, idx) => {
       const preferred =
         guest.avatar ||
         (guest.name.trim().toLowerCase() === "pablo" ? "bob" : null);
@@ -755,13 +778,14 @@ function FloatingIslandScene({
         chosen = pool.find((d) => !usedIds.has(d.id));
       }
 
-      if (!chosen) break;
+      if (!chosen) return;
       usedIds.add(chosen.id);
       assignments.set(chosen.id, {
         label: guest.name,
         hairStyle: preferred ?? chosen.hairStyle,
+        isPoleDancer: guests.length > 1 && idx === guests.length - 1,
       });
-    }
+    });
 
     return DANCERS.map((d) => {
       const entry = assignments.get(d.id);
@@ -769,6 +793,7 @@ function FloatingIslandScene({
         spec: entry?.hairStyle ? { ...d, hairStyle: entry.hairStyle } : d,
         label: entry?.label,
         isInDanceFloor: Boolean(entry && d.id !== 0),
+        isPoleDancer: Boolean(entry?.isPoleDancer),
       };
     });
   }, [guests]);
@@ -900,12 +925,13 @@ function FloatingIslandScene({
         </mesh>
 
         {/* 15 Audio-Reactive Dancers */}
-        {assignedDancers.map(({ spec, label, isInDanceFloor }) => (
+        {assignedDancers.map(({ spec, label, isInDanceFloor, isPoleDancer }) => (
           <PartyDancer
             key={spec.id}
             spec={spec}
             label={label}
             isInDanceFloor={isInDanceFloor}
+            isPoleDancer={isPoleDancer}
             showLabel={showLabels}
             lowQuality={lowQuality}
           />
