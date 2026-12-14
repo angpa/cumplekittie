@@ -1,46 +1,40 @@
 import type { Metadata } from "next";
 import {
-  Antonio,
-  Libre_Baskerville,
-  Pinyon_Script,
-  Courier_Prime,
+  Anton,
+  Bodoni_Moda,
+  Bricolage_Grotesque,
+  JetBrains_Mono,
 } from "next/font/google";
 import "./globals.css";
 
-// Tall condensed display font echoing "Steelfish" (Born to Die / Paradise)
-const antonio = Antonio({
-  variable: "--font-steelfish",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-});
-
-// Classic literary serif (scraped from Lana Del Rey editorial sites)
-const libreBaskerville = Libre_Baskerville({
-  variable: "--font-baskerville",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-});
-
-// Vintage Polaroid handwritten script
-const pinyonScript = Pinyon_Script({
-  variable: "--font-script",
+const anton = Anton({
+  variable: "--font-jeans-sans",
   subsets: ["latin"],
   weight: ["400"],
 });
 
-// 35mm film & vinyl tracklist typewriter mono
-const courierPrime = Courier_Prime({
-  variable: "--font-typewriter",
+const bodoni = Bodoni_Moda({
+  variable: "--font-jeans-serif",
   subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
+  weight: ["400", "600", "700"],
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  weight: ["400", "700", "800"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-crt-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "KITTIE DEL REY · Cumple 2026",
+  title: "CUMPLE KITTIE 2026 // BOY HARSHER — JEANS EDITION",
   description:
-    "Edición Especial Lana Del Rey — Cumple Kittie 2026. Vinilos, 35mm, Polaroids, 5 michis y fiesta en Buenos Aires.",
+    "Nude Club / Studio Unit 2982 — Invitación Cumple Kittie 2026. Cold wave, látex negro brillante, monitor JVC CRT, 5 michis y fiesta en Buenos Aires.",
 };
 
 export default function RootLayout({
@@ -51,7 +45,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body
-        className={`${antonio.variable} ${libreBaskerville.variable} ${pinyonScript.variable} ${courierPrime.variable} antialiased`}
+        className={`${anton.variable} ${bodoni.variable} ${bricolage.variable} ${jetbrainsMono.variable} antialiased`}
       >
         {children}
       </body>

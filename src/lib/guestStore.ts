@@ -10,7 +10,7 @@ export interface GuestRecord {
   created_at: string;
 }
 
-const FALLBACK_FILE = path.join('/tmp', 'cumplekittie-2026-guests.json');
+const FALLBACK_FILE = path.join('/tmp', 'cumplekittie-boyharsher-2026.json');
 
 function hasPostgresConfig(): boolean {
   return Boolean(process.env.POSTGRES_URL || process.env.DATABASE_URL);
@@ -41,7 +41,7 @@ export async function addGuest(
 
   if (hasPostgresConfig()) {
     await sql`
-      CREATE TABLE IF NOT EXISTS guests_2026_v2 (
+      CREATE TABLE IF NOT EXISTS guests_boyharsher_2026 (
         id SERIAL PRIMARY KEY,
         name VARCHAR(255) NOT NULL,
         song VARCHAR(255),
@@ -51,7 +51,7 @@ export async function addGuest(
     `;
 
     await sql`
-      INSERT INTO guests_2026_v2 (name, song, drink)
+      INSERT INTO guests_boyharsher_2026 (name, song, drink)
       VALUES (${cleanName}, ${cleanSong}, ${cleanDrink});
     `;
     return;
@@ -77,7 +77,7 @@ export async function listGuests(): Promise<{
     try {
       const { rows } = await sql`
         SELECT id, name, song, drink, created_at
-        FROM guests_2026_v2
+        FROM guests_boyharsher_2026
         ORDER BY created_at DESC
       `;
       return {

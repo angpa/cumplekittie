@@ -11,7 +11,7 @@ export async function submitRSVP(formData: FormData) {
   if (!nombre || nombre.trim().length < 2) {
     return {
       success: false,
-      message: 'Por favor ingresá tu nombre (mínimo 2 caracteres).',
+      message: 'Ingresá tu nombre (mínimo 2 caracteres) para emitir el Studio Pass.',
     };
   }
 
@@ -20,7 +20,7 @@ export async function submitRSVP(formData: FormData) {
     revalidatePath('/lista');
     return {
       success: true,
-      message: '¡Confirmado! Tu lugar está reservado para el 20 de diciembre.',
+      message: 'STUDIO PASS CONFIRMADO · NOS VEMOS EL 20 DE DICIEMBRE.',
     };
   } catch (error) {
     console.error('Database Error:', error);
