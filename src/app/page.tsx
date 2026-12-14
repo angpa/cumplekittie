@@ -88,21 +88,23 @@ export default function CumpleAnabellaCoralIsland() {
         setPassCode(Math.random().toString(36).substring(2, 7).toUpperCase());
         setEnviado(true);
 
-        fetch("https://formsubmit.co/ajax/pangarano@gmail.com", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            Nombre: formattedNombre,
-            Evento: "Cumple de Anabella 2026",
-            _subject: "Confirmación Cumple de Anabella 2026 ✨",
-            _cc: "fanabellaf@gmail.com",
-            _template: "table",
-            _captcha: "false",
-          }),
-        }).catch((mailErr) => console.error("Backup email error", mailErr));
+        if (!result.emailSent) {
+          fetch("https://formsubmit.co/ajax/pangarano@gmail.com", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              Nombre: formattedNombre,
+              Evento: "Cumple de Anabella 2026",
+              _subject: "Confirmación Cumple de Anabella 2026 ✨",
+              _cc: "fanabellaf@gmail.com",
+              _template: "table",
+              _captcha: "false",
+            }),
+          }).catch((mailErr) => console.error("Backup email error", mailErr));
+        }
       } else {
         setServerError(result.message);
       }

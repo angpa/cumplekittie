@@ -65,7 +65,7 @@ const DANCERS: DancerSpec[] = [
 const MICHIS = [
   { x: -3.6, y: 0.16, z: -0.2, rotY: 0.7, color: "#141215", phase: 0.4 },
   { x: 3.6, y: 0.16, z: -0.3, rotY: -0.8, color: "#141215", phase: 1.5 },
-  { x: 2.4, y: 0.16, z: 2.6, rotY: -2.4, color: "#141215", phase: 2.6 },
+  { x: 2.4, y: 0.16, z: 2.6, rotY: -2.4, color: "#3b2216", phase: 2.6 },
   { x: -2.2, y: 0.16, z: 2.7, rotY: 2.3, color: "#e89254", phase: 3.8 },
   { x: 1.5, y: 0.16, z: -2.9, rotY: -0.2, color: "#9c8d99", phase: 5.0 },
 ];
