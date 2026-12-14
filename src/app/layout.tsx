@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CUMPLE KITTIE 2026 // BOY HARSHER — JEANS EDITION",
+  title: "Cumple de Anabella 2026 · Kittie Edition",
   description:
-    "Nude Club / Studio Unit 2982 — Invitación Cumple Kittie 2026. Cold wave, látex negro brillante, monitor JVC CRT, 5 michis y fiesta en Buenos Aires.",
+    "Invitación al cumpleaños de Anabella (Kittie) 2026. Estética Boy Harsher, látex, cold wave, proyector, 5 michis y fiesta el 20 de diciembre.",
 };
 
 export default function RootLayout({

@@ -15,13 +15,13 @@ export default async function ListaPage({
       <main className="min-h-screen bg-[#050507] text-[#edf1ee] flex flex-col items-center justify-center p-6 text-center">
         <div className="max-w-md border-2 border-[#3f6eb8] bg-[#0e1014] p-8">
           <p className="font-bh-mono text-xs uppercase tracking-[0.3em] text-[#d91e2e] mb-3">
-            C.A.V.E. // RESTRICTED CLEARANCE
+            CUMPLE DE ANABELLA 2026
           </p>
           <h1 className="font-bh-sans text-5xl text-[#3f6eb8] mb-3">
-            ACCESS DENIED
+            ACCESO PRIVADO
           </h1>
           <p className="font-bh-mono text-xs text-[#939da3]">
-            Esta lista de producción de Cumple Kittie 2026 está protegida.
+            Esta lista de invitadxs está protegida.
           </p>
         </div>
       </main>
@@ -36,21 +36,21 @@ export default async function ListaPage({
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-[#090a0c] pb-6 mb-8">
           <div>
             <p className="font-bh-mono text-xs uppercase tracking-[0.28em] text-[#b81623] mb-2">
-              NUDE CLUB // CALL SHEET &amp; CAST LOG
+              KITTIE 2026 · 20 DE DICIEMBRE
             </p>
             <h1 className="font-bh-sans text-5xl md:text-6xl leading-none text-[#090a0c]">
-              STUDIO CLEARANCE LIST
+              LISTA DE ANABELLA
             </h1>
           </div>
           <div className="flex items-center gap-4">
             <span className="font-bh-mono text-[11px] uppercase tracking-wider px-3 py-1 border border-[#090a0c] bg-[#eef2ef]">
-              {storage === 'postgres' ? 'POSTGRES ONLINE' : 'CLOUD RUN MEMORY'}
+              {storage === 'postgres' ? 'DB ONLINE' : 'CLOUD RUN'}
             </span>
             <Link
               href="/"
               className="font-bh-mono text-xs uppercase tracking-widest text-[#3f6eb8] font-bold hover:underline underline-offset-4"
             >
-              ← Volver al Estudio
+              ← Volver a la Invitación
             </Link>
           </div>
         </header>
@@ -59,18 +59,18 @@ export default async function ListaPage({
           <table className="w-full text-left border-collapse">
             <thead className="bg-[#090a0c] text-[#edf1ee] font-bh-mono text-xs uppercase tracking-wider">
               <tr>
-                <th className="p-4">UNIT</th>
+                <th className="p-4">#</th>
                 <th className="p-4">INVITADX</th>
-                <th className="p-4 hidden sm:table-cell">TRACK / PEDIDO</th>
-                <th className="p-4 hidden md:table-cell">LOOK / BRINDIS</th>
-                <th className="p-4 text-right">TIMESTAMP</th>
+                <th className="p-4 hidden sm:table-cell">TEMA / DESEO</th>
+                <th className="p-4 hidden md:table-cell">BRINDIS / LOOK</th>
+                <th className="p-4 text-right">CONFIRMADO</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#090a0c]/15 text-sm">
               {guests.map((guest, i) => (
                 <tr key={guest.id} className="hover:bg-[#cfd7d2]/60 transition-colors">
                   <td className="p-4 font-bh-mono text-xs font-bold text-[#b81623]">
-                    #{String(guests.length - i).padStart(2, '0')}
+                    {String(guests.length - i).padStart(2, '0')}
                   </td>
                   <td className="p-4 font-bold">
                     {guest.name}
@@ -103,7 +103,7 @@ export default async function ListaPage({
                     colSpan={5}
                     className="p-12 text-center font-bh-mono text-sm text-[#424b47]"
                   >
-                    -- NO STUDIO CLEARANCES RECORDED YET --
+                    Todavía no hay confirmaciones registradas.
                   </td>
                 </tr>
               )}
@@ -112,7 +112,7 @@ export default async function ListaPage({
         </div>
 
         <footer className="mt-8 text-center font-bh-mono text-xs uppercase tracking-[0.25em] text-[#424b47]">
-          {`TOTAL CLEARED: ${guests.length} // AV. SANTA FE 2982`}
+          {`TOTAL CONFIRMADOS: ${guests.length} · AV. SANTA FE 2982`}
         </footer>
       </div>
     </main>
