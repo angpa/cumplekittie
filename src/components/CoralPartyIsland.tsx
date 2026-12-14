@@ -2,7 +2,7 @@
 
 import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, Html } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 
@@ -63,11 +63,11 @@ const DANCERS: DancerSpec[] = [
 ];
 
 const MICHIS = [
-  { x: -3.6, y: 0.16, z: -0.2, rotY: 0.7, color: "#141215", phase: 0.4 },
-  { x: 3.6, y: 0.16, z: -0.3, rotY: -0.8, color: "#141215", phase: 1.5 },
-  { x: 2.4, y: 0.16, z: 2.6, rotY: -2.4, color: "#3b2216", phase: 2.6 },
-  { x: -2.2, y: 0.16, z: 2.7, rotY: 2.3, color: "#e89254", phase: 3.8 },
-  { x: 1.5, y: 0.16, z: -2.9, rotY: -0.2, color: "#9c8d99", phase: 5.0 },
+  { x: -3.6, y: 0.16, z: -0.2, rotY: 0.7, color: "#141215", phase: 0.4, name: "Deimos" },
+  { x: 3.6, y: 0.16, z: -0.3, rotY: -0.8, color: "#141215", phase: 1.5, name: "Pastelio" },
+  { x: 2.4, y: 0.16, z: 2.6, rotY: -2.4, color: "#3b2216", phase: 2.6, name: "Luisa Alberta" },
+  { x: -2.2, y: 0.16, z: 2.7, rotY: 2.3, color: "#e89254", phase: 3.8, name: "Skinny" },
+  { x: 1.5, y: 0.16, z: -2.9, rotY: -0.2, color: "#9c8d99", phase: 5.0, name: "Leia" },
 ];
 
 function CoralRainbow() {
@@ -204,6 +204,8 @@ function CuteMichi({
   rotY,
   color,
   phase,
+  name,
+  showLabel,
 }: {
   x: number;
   y: number;
@@ -211,6 +213,8 @@ function CuteMichi({
   rotY: number;
   color: string;
   phase: number;
+  name: string;
+  showLabel: boolean;
 }) {
   const headRef = useRef<THREE.Group>(null);
 
@@ -256,11 +260,32 @@ function CuteMichi({
         <cylinderGeometry args={[0.022, 0.022, 0.24, 5]} />
         <meshStandardMaterial color={color} flatShading />
       </mesh>
+      {showLabel && (
+        <Html
+          position={[0, 0.56, 0]}
+          center
+          distanceFactor={12}
+          zIndexRange={[5, 0]}
+          style={{ pointerEvents: "none" }}
+        >
+          <span className="px-2 py-0.5 rounded-full bg-[#231526]/80 text-[#ff9fc9] text-[10px] font-medium whitespace-nowrap border border-[#ff9fc9]/35 shadow-sm select-none">
+            {name}
+          </span>
+        </Html>
+      )}
     </group>
   );
 }
 
-function PartyDancer({ spec }: { spec: DancerSpec }) {
+function PartyDancer({
+  spec,
+  label,
+  showLabel,
+}: {
+  spec: DancerSpec;
+  label?: string;
+  showLabel?: boolean;
+}) {
   const rootRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
@@ -425,11 +450,38 @@ function PartyDancer({ spec }: { spec: DancerSpec }) {
           )}
         </group>
       </group>
+      {showLabel && label && (
+        <Html
+          position={[0, 1.42, 0]}
+          center
+          distanceFactor={12}
+          zIndexRange={[5, 0]}
+          style={{ pointerEvents: "none" }}
+        >
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap shadow-sm select-none ${
+              spec.role === "dj"
+                ? "bg-[#ff7aa8] text-[#231526] font-semibold border border-white/50"
+                : "bg-[#231526]/80 text-[#fff3eb] border border-white/25"
+            }`}
+          >
+            {label}
+          </span>
+        </Html>
+      )}
     </group>
   );
 }
 
-function FloatingIslandScene({ isMobile }: { isMobile: boolean }) {
+function FloatingIslandScene({
+  isMobile,
+  guestNames,
+  showLabels,
+}: {
+  isMobile: boolean;
+  guestNames: string[];
+  showLabels: boolean;
+}) {
   const islandGroupRef = useRef<THREE.Group>(null);
   const stageLightRef = useRef<THREE.PointLight>(null);
 
@@ -541,13 +593,21 @@ function FloatingIslandScene({ isMobile }: { isMobile: boolean }) {
         </mesh>
 
         {/* 15 Audio-Reactive Dancers */}
-        {DANCERS.map((d) => (
-          <PartyDancer key={d.id} spec={d} />
-        ))}
+        {DANCERS.map((d, idx) => {
+          const label = d.role === "dj" ? "Kittie" : guestNames[idx - 1];
+          return (
+            <PartyDancer
+              key={d.id}
+              spec={d}
+              label={label}
+              showLabel={showLabels}
+            />
+          );
+        })}
 
         {/* 5 Cute Michis */}
         {MICHIS.map((m, idx) => (
-          <CuteMichi key={idx} {...m} />
+          <CuteMichi key={idx} {...m} showLabel={showLabels} />
         ))}
       </group>
 
@@ -571,7 +631,15 @@ function FloatingIslandScene({ isMobile }: { isMobile: boolean }) {
   );
 }
 
-export default function CoralPartyIsland({ isMobile = false }: { isMobile?: boolean }) {
+export default function CoralPartyIsland({
+  isMobile = false,
+  guestNames = ["Pablo"],
+  showLabels = false,
+}: {
+  isMobile?: boolean;
+  guestNames?: string[];
+  showLabels?: boolean;
+}) {
   return (
     <div className="w-full h-full">
       <Canvas
@@ -580,7 +648,11 @@ export default function CoralPartyIsland({ isMobile = false }: { isMobile?: bool
         camera={{ position: [0, 3.8, isMobile ? 17.5 : 13.8], fov: 46 }}
         style={{ width: "100%", height: "100%" }}
       >
-        <FloatingIslandScene isMobile={isMobile} />
+        <FloatingIslandScene
+          isMobile={isMobile}
+          guestNames={guestNames}
+          showLabels={showLabels}
+        />
       </Canvas>
     </div>
   );

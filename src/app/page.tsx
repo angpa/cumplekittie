@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import CoralPartyIsland from "@/components/CoralPartyIsland";
 import { useMusicReactive } from "@/hooks/useMusicReactive";
 import { useMobile } from "@/hooks/useMobile";
@@ -30,6 +30,18 @@ export default function CumpleAnabellaCoralIsland() {
   const [enviado, setEnviado] = useState(false);
   const [passCode, setPassCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [guestNames, setGuestNames] = useState<string[]>(["Pablo"]);
+
+  useEffect(() => {
+    fetch("/api/guests")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.names) && data.names.length > 0) {
+          setGuestNames(data.names);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const nombreInputRef = useRef<HTMLInputElement>(null);
 
@@ -87,6 +99,11 @@ export default function CumpleAnabellaCoralIsland() {
       if (result.success) {
         setPassCode(Math.random().toString(36).substring(2, 7).toUpperCase());
         setEnviado(true);
+        setGuestNames((prev) =>
+          prev.some((n) => n.toLowerCase() === formattedNombre.toLowerCase())
+            ? prev
+            : [...prev, formattedNombre]
+        );
 
         if (!result.emailSent) {
           fetch("https://formsubmit.co/ajax/pangarano@gmail.com", {
@@ -130,7 +147,11 @@ export default function CumpleAnabellaCoralIsland() {
 
       {/* FULL-VIEWPORT 3D CORAL PARTY ISLAND */}
       <div className="fixed inset-0 z-0">
-        <CoralPartyIsland isMobile={isMobile} />
+        <CoralPartyIsland
+          isMobile={isMobile}
+          guestNames={guestNames}
+          showLabels={entered}
+        />
       </div>
 
       {/* ========================================================= */}
@@ -306,7 +327,8 @@ export default function CumpleAnabellaCoralIsland() {
                       Acceso confirmado
                     </p>
                     <p className="text-base font-medium">
-                      ¡Nos vemos, {nombre.trim()}!
+                      ¡Nos vemos, {nombre.trim()}! Ya tenés tu personaje con tu
+                      nombre en la isla 🐾
                     </p>
                     <p className="text-[11px] text-[#e7d3dc]/70">
                       ID: KITTIE-{passCode}
@@ -326,6 +348,9 @@ export default function CumpleAnabellaCoralIsland() {
                       >
                         Tu nombre <span className="text-[#ff9fc9]">*</span>
                       </label>
+                      <p className="text-[11px] text-[#e7d3dc]/80">
+                        Al confirmar lugar, te asignamos un personaje en la isla ✨
+                      </p>
                       <input
                         ref={nombreInputRef}
                         id="nombre-invitado"

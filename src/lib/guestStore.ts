@@ -98,3 +98,17 @@ export async function listGuests(): Promise<{
   const guests = await readFallbackGuests();
   return { guests, storage: 'local' };
 }
+
+export async function listGuestNames(): Promise<string[]> {
+  const { guests } = await listGuests();
+  const chronological = [...guests]
+    .reverse()
+    .map((g) => g.name.trim())
+    .filter(Boolean);
+
+  if (!chronological.some((n) => n.toLowerCase() === 'pablo')) {
+    chronological.unshift('Pablo');
+  }
+
+  return chronological;
+}
