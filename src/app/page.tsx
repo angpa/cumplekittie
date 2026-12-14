@@ -187,8 +187,14 @@ export default function CumpleAnabellaCoralIsland() {
             </a>
           </header>
 
-          {/* TOP-LEFT MINIMAL STORY / CARD CONTENT */}
-          <main className="fixed top-14 left-5 right-5 sm:right-auto sm:top-10 sm:left-12 z-20 sm:max-w-[26rem] pointer-events-auto">
+          {/* SUBTLE BOTTOM GRADIENT FOR MOBILE READABILITY */}
+          <div
+            aria-hidden="true"
+            className="sm:hidden fixed inset-x-0 bottom-0 h-[56vh] bg-gradient-to-t from-[#231526]/85 via-[#231526]/45 to-transparent z-10 pointer-events-none"
+          />
+
+          {/* MINIMAL STORY / CARD CONTENT (Bottom on mobile, Top-left on desktop) */}
+          <main className="fixed bottom-20 left-5 right-5 sm:bottom-auto sm:right-auto sm:top-10 sm:left-12 z-20 sm:max-w-[27rem] pointer-events-auto">
             {slide === 0 && (
               <section aria-labelledby="slide1-title" className="space-y-4">
                 <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#fff3eb]/80 drop-shadow">

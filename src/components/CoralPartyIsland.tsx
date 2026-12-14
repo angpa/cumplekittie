@@ -552,7 +552,7 @@ function FloatingIslandScene({ isMobile }: { isMobile: boolean }) {
       </group>
 
       <OrbitControls
-        target={[isMobile ? 0 : 0.8, -0.4, 0]}
+        target={[isMobile ? 0 : 0.8, isMobile ? -1.7 : -0.4, 0]}
         enablePan={false}
         minDistance={8}
         maxDistance={24}
