@@ -59,41 +59,40 @@ const CORAL_RAINBOW_COLORS = [
   "#fff4eb",
 ];
 
-// 21 Party Dancers (Kittie DJ + 20 guest slots): unassigned dancers chill OUTSIDE the neon dance floor;
-// confirmed guests step INSIDE the dance floor (r <= 2.2) and dance more enthusiastically!
+// 21 Party Dancers (Kittie DJ + 20 guest slots): unassigned dancers chill OUTSIDE the neon dance floor (r > 3.7);
+// confirmed guests step INSIDE the bigger dance floor (r <= 3.05) and dance more enthusiastically!
 const DANCERS: DancerSpec[] = [
   // 0. DJ behind booth (Kittie)
-  { id: 0, outX: 0, outZ: -3.45, outRotY: 0, inX: 0, inZ: -3.45, inRotY: 0, phase: 0.0, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "buns", role: "dj" },
-  // 1. Front-right dancer (ears + rodete preset in pool)
-  { id: 1, outX: 2.9, outZ: 0.8, outRotY: -1.3, inX: 0.95, inZ: 0.35, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#ff9fc9", hairStyle: "ears_buns", role: "crowd" },
-  // 2..20 Crowd dancers: outside positions (clear of trees/rocks/cats) -> inside dance floor positions
-  { id: 2, outX: -2.9, outZ: 0.8, outRotY: 1.3, inX: -1.15, inZ: -0.75, inRotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
-  { id: 3, outX: 2.6, outZ: -1.35, outRotY: -0.9, inX: 1.25, inZ: -0.7, inRotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
-  { id: 4, outX: -2.35, outZ: -1.75, outRotY: 0.9, inX: -1.1, inZ: 0.95, inRotY: 0.4, phase: 1.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "bob", role: "crowd" },
-  { id: 5, outX: 3.85, outZ: 0.65, outRotY: -1.4, inX: 1.45, inZ: 0.75, inRotY: -0.8, phase: 2.1, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#422733", hairStyle: "ponytail", role: "crowd" },
-  { id: 6, outX: -1.1, outZ: 3.15, outRotY: 2.8, inX: -0.65, inZ: 1.65, inRotY: 2.6, phase: 2.5, outfit: "latex", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#141215", hairStyle: "buns", role: "crowd" },
-  { id: 7, outX: 1.1, outZ: 3.15, outRotY: -2.8, inX: 0.75, inZ: 1.65, inRotY: -2.5, phase: 2.9, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ffb8cf", hairStyle: "ears", role: "crowd" },
-  { id: 8, outX: 0.0, outZ: 3.5, outRotY: 3.14, inX: 0.0, inZ: 1.95, inRotY: 3.0, phase: 3.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
-  { id: 9, outX: -2.8, outZ: -0.1, outRotY: 1.1, inX: -1.85, inZ: -0.15, inRotY: 0.7, phase: 3.9, outfit: "latex", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ponytail", role: "crowd" },
-  { id: 10, outX: 2.8, outZ: -0.15, outRotY: -1.1, inX: 1.85, inZ: -0.1, inRotY: -0.7, phase: 4.3, outfit: "denim", accent: "#e63973", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
-  { id: 11, outX: 1.6, outZ: 3.85, outRotY: -2.1, inX: 0.0, inZ: -1.55, inRotY: 0.0, phase: 4.8, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
-  { id: 12, outX: -1.6, outZ: 3.85, outRotY: 2.1, inX: -1.65, inZ: 1.25, inRotY: 1.4, phase: 5.2, outfit: "denim", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#1d151b", hairStyle: "ponytail", role: "crowd" },
-  { id: 13, outX: 2.05, outZ: -2.05, outRotY: -0.7, inX: 1.65, inZ: 1.25, inRotY: -1.4, phase: 5.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "bob", role: "crowd" },
-  { id: 14, outX: -1.6, outZ: -2.25, outRotY: 0.7, inX: -0.75, inZ: -1.45, inRotY: 0.3, phase: 6.1, outfit: "latex", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
-  { id: 15, outX: 0.55, outZ: 4.18, outRotY: -2.9, inX: 0.8, inZ: -1.4, inRotY: -0.3, phase: 0.3, outfit: "denim", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears_buns", role: "crowd" },
-  { id: 16, outX: -0.55, outZ: 4.18, outRotY: 2.9, inX: -1.55, inZ: -1.25, inRotY: 0.8, phase: 1.1, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
-  { id: 17, outX: 2.45, outZ: 3.7, outRotY: -2.4, inX: 2.05, inZ: 0.6, inRotY: -1.2, phase: 2.0, outfit: "latex", accent: "#ff7aa8", skin: "#e9bfa9", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
-  { id: 18, outX: -2.45, outZ: 3.7, outRotY: 2.4, inX: -2.05, inZ: 0.6, inRotY: 1.2, phase: 3.1, outfit: "denim", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "ears", role: "crowd" },
-  { id: 19, outX: 4.45, outZ: 0.15, outRotY: -1.55, inX: 0.65, inZ: 2.2, inRotY: -2.8, phase: 4.2, outfit: "latex", accent: "#e63973", skin: "#d9a78e", hairColor: "#141215", hairStyle: "ears_buns", role: "crowd" },
-  { id: 20, outX: -4.4, outZ: 0.15, outRotY: 1.55, inX: -0.65, inZ: 2.2, inRotY: 2.8, phase: 5.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#2c1d24", hairStyle: "bob", role: "crowd" },
+  { id: 0, outX: 0, outZ: -4.7, outRotY: 0, inX: 0, inZ: -4.7, inRotY: 0, phase: 0.0, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "buns", role: "dj" },
+  // 1..20 Crowd dancers: outside positions (clear of trees/rocks/cats) -> inside dance floor positions
+  { id: 1, outX: 3.9, outZ: 1.1, outRotY: -1.3, inX: 1.2, inZ: 0.4, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#ff9fc9", hairStyle: "ears_buns", role: "crowd" },
+  { id: 2, outX: -3.9, outZ: 1.1, outRotY: 1.3, inX: -1.25, inZ: -0.6, inRotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
+  { id: 3, outX: 3.4, outZ: -1.85, outRotY: -0.9, inX: 1.2, inZ: -0.8, inRotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 4, outX: -3.4, outZ: -1.95, outRotY: 0.9, inX: -1.15, inZ: 0.95, inRotY: 0.4, phase: 1.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "bob", role: "crowd" },
+  { id: 5, outX: 4.95, outZ: 0.75, outRotY: -1.4, inX: 0.1, inZ: 1.4, inRotY: -0.2, phase: 2.1, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#422733", hairStyle: "ponytail", role: "crowd" },
+  { id: 6, outX: -1.45, outZ: 4.25, outRotY: 2.8, inX: -0.1, inZ: -1.25, inRotY: 0.2, phase: 2.5, outfit: "latex", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#141215", hairStyle: "buns", role: "crowd" },
+  { id: 7, outX: 1.45, outZ: 4.25, outRotY: -2.8, inX: 2.35, inZ: 0.85, inRotY: -1.2, phase: 2.9, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ffb8cf", hairStyle: "ears", role: "crowd" },
+  { id: 8, outX: 0.0, outZ: 4.55, outRotY: 3.14, inX: -2.35, inZ: 0.85, inRotY: 1.2, phase: 3.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
+  { id: 9, outX: -3.85, outZ: 0.1, outRotY: 1.4, inX: 2.5, inZ: -0.4, inRotY: -1.6, phase: 3.9, outfit: "latex", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ponytail", role: "crowd" },
+  { id: 10, outX: 3.85, outZ: 0.05, outRotY: -1.4, inX: -2.5, inZ: -0.4, inRotY: 1.6, phase: 4.3, outfit: "denim", accent: "#e63973", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 11, outX: 2.1, outZ: 5.0, outRotY: -2.3, inX: 1.95, inZ: 1.95, inRotY: -2.3, phase: 4.8, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
+  { id: 12, outX: -2.1, outZ: 5.0, outRotY: 2.3, inX: -1.95, inZ: 1.95, inRotY: 2.3, phase: 5.2, outfit: "denim", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#1d151b", hairStyle: "ponytail", role: "crowd" },
+  { id: 13, outX: 2.75, outZ: -2.85, outRotY: -0.7, inX: 0.95, inZ: 2.65, inRotY: -2.7, phase: 5.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "bob", role: "crowd" },
+  { id: 14, outX: -2.3, outZ: -3.05, outRotY: 0.7, inX: -0.95, inZ: 2.65, inRotY: 2.7, phase: 6.1, outfit: "latex", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
+  { id: 15, outX: 0.75, outZ: 5.45, outRotY: -2.9, inX: 0.0, inZ: 2.85, inRotY: 3.1, phase: 0.3, outfit: "denim", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears_buns", role: "crowd" },
+  { id: 16, outX: -0.75, outZ: 5.45, outRotY: 2.9, inX: 2.1, inZ: -1.7, inRotY: -0.8, phase: 1.1, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 17, outX: 3.25, outZ: 4.85, outRotY: -2.4, inX: -2.1, inZ: -1.7, inRotY: 0.8, phase: 2.0, outfit: "latex", accent: "#ff7aa8", skin: "#e9bfa9", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
+  { id: 18, outX: -3.25, outZ: 4.85, outRotY: 2.4, inX: 1.1, inZ: -2.4, inRotY: -0.4, phase: 3.1, outfit: "denim", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "ears", role: "crowd" },
+  { id: 19, outX: 5.75, outZ: 0.25, outRotY: -1.55, inX: -1.1, inZ: -2.4, inRotY: 0.4, phase: 4.2, outfit: "latex", accent: "#e63973", skin: "#d9a78e", hairColor: "#141215", hairStyle: "ears_buns", role: "crowd" },
+  { id: 20, outX: -5.7, outZ: 0.25, outRotY: 1.55, inX: 0.0, inZ: -2.65, inRotY: 0.0, phase: 5.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#2c1d24", hairStyle: "bob", role: "crowd" },
 ];
 
 const MICHIS = [
-  { x: -3.6, y: 0.16, z: -0.2, rotY: 0.7, color: "#141215", phase: 0.4, name: "Deimos" },
-  { x: 3.6, y: 0.16, z: -0.3, rotY: -0.8, color: "#141215", phase: 1.5, name: "Pastelito" },
-  { x: 2.4, y: 0.16, z: 2.6, rotY: -2.4, color: "#3b2216", phase: 2.6, name: "Luisa Alberta" },
-  { x: -2.2, y: 0.16, z: 2.7, rotY: 2.3, color: "#e89254", phase: 3.8, name: "Skinny" },
-  { x: 1.5, y: 0.16, z: -2.9, rotY: -0.2, color: "#9c8d99", phase: 5.0, name: "Leia" },
+  { x: -4.75, y: 0.16, z: -0.35, rotY: 0.7, color: "#141215", phase: 0.4, name: "Deimos" },
+  { x: 4.75, y: 0.16, z: -0.4, rotY: -0.8, color: "#141215", phase: 1.5, name: "Pastelito" },
+  { x: 3.2, y: 0.16, z: 3.5, rotY: -2.4, color: "#3b2216", phase: 2.6, name: "Luisa Alberta" },
+  { x: -3.0, y: 0.16, z: 3.6, rotY: 2.3, color: "#e89254", phase: 3.8, name: "Skinny" },
+  { x: 2.0, y: 0.16, z: -3.9, rotY: -0.2, color: "#9c8d99", phase: 5.0, name: "Leia" },
 ];
 
 function CoralRainbow({ lowQuality }: { lowQuality: boolean }) {
@@ -721,26 +720,26 @@ function FloatingIslandScene({
       {/* FLOATING CORAL PARTY ISLAND */}
       <group ref={islandGroupRef} position={[isMobile ? 0 : 0.9, -1.0, 0]}>
         {/* Rocky Low-Poly Island Underside */}
-        <mesh position={[0, -1.6, 0]} rotation={[Math.PI, 0, 0]}>
-          <coneGeometry args={[5.5, 3.2, 9]} />
+        <mesh position={[0, -2.0, 0]} rotation={[Math.PI, 0, 0]}>
+          <coneGeometry args={[7.2, 4.0, 9]} />
           <meshStandardMaterial color="#9c707e" flatShading roughness={0.92} />
         </mesh>
 
         {/* Top Coral Meadow Platform */}
         <mesh position={[0, 0, 0]}>
-          <cylinderGeometry args={[5.6, 5.2, 0.34, 11]} />
+          <cylinderGeometry args={[7.3, 6.8, 0.34, 11]} />
           <meshStandardMaterial color="#e8bcc5" flatShading roughness={0.85} />
         </mesh>
 
         {/* Glossy Dark Plum/Black Center Dance Floor */}
         <mesh position={[0, 0.18, 0.1]}>
-          <cylinderGeometry args={[2.55, 2.6, 0.06, lowQuality ? 16 : 24]} />
+          <cylinderGeometry args={[3.45, 3.5, 0.06, lowQuality ? 18 : 28]} />
           <meshStandardMaterial color="#241322" roughness={0.18} metalness={0.3} />
         </mesh>
 
         {/* Coral Neon Dance Floor Rim */}
         <mesh position={[0, 0.19, 0.1]} rotation={[-Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.55, 0.045, 6, lowQuality ? 22 : 36]} />
+          <torusGeometry args={[3.45, 0.055, 6, lowQuality ? 26 : 42]} />
           <meshStandardMaterial
             color="#ff7aa8"
             emissive="#ff7aa8"
@@ -763,7 +762,7 @@ function FloatingIslandScene({
         </mesh>
 
         {/* DJ Booth (Glossy Black + Coral LED Bar) */}
-        <group position={[0, 0.52, -2.95]}>
+        <group position={[0, 0.52, -4.15]}>
           <mesh>
             <boxGeometry args={[1.7, 0.72, 0.65]} />
             <meshStandardMaterial color="#0b0b0e" roughness={0.15} metalness={0.35} />
@@ -779,18 +778,18 @@ function FloatingIslandScene({
         </group>
 
         {/* Coral Sakura Low-Poly Trees & Rocks */}
-        <SakuraTree position={[-4.0, 0.15, -1.6]} scale={1.1} lowQuality={lowQuality} />
-        <SakuraTree position={[4.1, 0.15, -1.2]} scale={1.15} lowQuality={lowQuality} />
-        <SakuraTree position={[3.6, 0.15, 2.2]} scale={0.9} lowQuality={lowQuality} />
-        <SakuraTree position={[-3.7, 0.15, 1.9]} scale={0.95} lowQuality={lowQuality} />
-        <SakuraTree position={[1.8, 0.15, -4.0]} scale={1.0} lowQuality={lowQuality} />
+        <SakuraTree position={[-5.2, 0.15, -2.1]} scale={1.15} lowQuality={lowQuality} />
+        <SakuraTree position={[5.3, 0.15, -1.6]} scale={1.2} lowQuality={lowQuality} />
+        <SakuraTree position={[4.7, 0.15, 2.9]} scale={0.95} lowQuality={lowQuality} />
+        <SakuraTree position={[-4.8, 0.15, 2.5]} scale={1.0} lowQuality={lowQuality} />
+        <SakuraTree position={[2.3, 0.15, -5.2]} scale={1.05} lowQuality={lowQuality} />
 
         {/* Low-Poly Pastel Rocks */}
-        <mesh position={[-2.8, 0.65, -3.5]}>
+        <mesh position={[-3.7, 0.65, -4.6]}>
           <coneGeometry args={[0.9, 1.5, 5]} />
           <meshStandardMaterial color="#d49aa8" flatShading />
         </mesh>
-        <mesh position={[2.9, 0.55, -3.3]}>
+        <mesh position={[3.8, 0.55, -4.3]}>
           <dodecahedronGeometry args={[0.75, 0]} />
           <meshStandardMaterial color="#c98099" flatShading />
         </mesh>
@@ -828,10 +827,10 @@ function FloatingIslandScene({
       </group>
 
       <OrbitControls
-        target={[isMobile ? 0 : 0.8, isMobile ? -1.7 : -0.4, 0]}
+        target={[isMobile ? 0 : 0.8, isMobile ? -1.9 : -0.4, 0]}
         enablePan={false}
-        minDistance={8}
-        maxDistance={24}
+        minDistance={9}
+        maxDistance={28}
         maxPolarAngle={Math.PI * 0.54}
         minPolarAngle={Math.PI * 0.22}
         autoRotate
@@ -956,7 +955,7 @@ export default function CoralPartyIsland({
           alpha: true,
           powerPreference: lowQuality ? "default" : "high-performance",
         }}
-        camera={{ position: [0, 3.8, isMobile ? 17.5 : 13.8], fov: 46 }}
+        camera={{ position: [0, 4.8, isMobile ? 21.5 : 17.2], fov: 46 }}
         style={{ width: "100%", height: "100%" }}
       >
         <FloatingIslandScene
