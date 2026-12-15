@@ -59,14 +59,14 @@ const CORAL_RAINBOW_COLORS = [
   "#fff4eb",
 ];
 
-// 15 Party Dancers: unassigned dancers chill OUTSIDE the neon dance floor (r > 2.8);
-// confirmed guests step INSIDE the dance floor (r <= 2.1) and dance more enthusiastically!
+// 21 Party Dancers (Kittie DJ + 20 guest slots): unassigned dancers chill OUTSIDE the neon dance floor;
+// confirmed guests step INSIDE the dance floor (r <= 2.2) and dance more enthusiastically!
 const DANCERS: DancerSpec[] = [
   // 0. DJ behind booth (Kittie)
   { id: 0, outX: 0, outZ: -3.45, outRotY: 0, inX: 0, inZ: -3.45, inRotY: 0, phase: 0.0, outfit: "latex", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "buns", role: "dj" },
   // 1. Front-right dancer (ears + rodete preset in pool)
   { id: 1, outX: 2.9, outZ: 0.8, outRotY: -1.3, inX: 0.95, inZ: 0.35, inRotY: -0.6, phase: 0.5, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#ff9fc9", hairStyle: "ears_buns", role: "crowd" },
-  // 2..14 Crowd dancers: outside positions (clear of trees/rocks/cats) -> inside dance floor positions
+  // 2..20 Crowd dancers: outside positions (clear of trees/rocks/cats) -> inside dance floor positions
   { id: 2, outX: -2.9, outZ: 0.8, outRotY: 1.3, inX: -1.15, inZ: -0.75, inRotY: 0.5, phase: 0.8, outfit: "denim", accent: "#ff7aa8", skin: "#ffe3d8", hairColor: "#2c1d24", hairStyle: "ears", role: "crowd" },
   { id: 3, outX: 2.6, outZ: -1.35, outRotY: -0.9, inX: 1.25, inZ: -0.7, inRotY: -0.4, phase: 1.3, outfit: "latex", accent: "#ff9fc9", skin: "#e9bfa9", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
   { id: 4, outX: -2.35, outZ: -1.75, outRotY: 0.9, inX: -1.1, inZ: 0.95, inRotY: 0.4, phase: 1.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "bob", role: "crowd" },
@@ -80,6 +80,12 @@ const DANCERS: DancerSpec[] = [
   { id: 12, outX: -1.6, outZ: 3.85, outRotY: 2.1, inX: -1.65, inZ: 1.25, inRotY: 1.4, phase: 5.2, outfit: "denim", accent: "#ff9fc9", skin: "#d9a78e", hairColor: "#1d151b", hairStyle: "ponytail", role: "crowd" },
   { id: 13, outX: 2.05, outZ: -2.05, outRotY: -0.7, inX: 1.65, inZ: 1.25, inRotY: -1.4, phase: 5.7, outfit: "latex", accent: "#e63973", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "bob", role: "crowd" },
   { id: 14, outX: -1.6, outZ: -2.25, outRotY: 0.7, inX: -0.75, inZ: -1.45, inRotY: 0.3, phase: 6.1, outfit: "latex", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#141215", hairStyle: "ears", role: "crowd" },
+  { id: 15, outX: 0.55, outZ: 4.18, outRotY: -2.9, inX: 0.8, inZ: -1.4, inRotY: -0.3, phase: 0.3, outfit: "denim", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#141215", hairStyle: "ears_buns", role: "crowd" },
+  { id: 16, outX: -0.55, outZ: 4.18, outRotY: 2.9, inX: -1.55, inZ: -1.25, inRotY: 0.8, phase: 1.1, outfit: "latex", accent: "#e63973", skin: "#f7d3c5", hairColor: "#f7a3b8", hairStyle: "buns", role: "crowd" },
+  { id: 17, outX: 2.45, outZ: 3.7, outRotY: -2.4, inX: 2.05, inZ: 0.6, inRotY: -1.2, phase: 2.0, outfit: "latex", accent: "#ff7aa8", skin: "#e9bfa9", hairColor: "#23191e", hairStyle: "bob", role: "crowd" },
+  { id: 18, outX: -2.45, outZ: 3.7, outRotY: 2.4, inX: -2.05, inZ: 0.6, inRotY: 1.2, phase: 3.1, outfit: "denim", accent: "#ff9fc9", skin: "#ffe3d8", hairColor: "#ff9fc9", hairStyle: "ears", role: "crowd" },
+  { id: 19, outX: 4.45, outZ: 0.15, outRotY: -1.55, inX: 0.65, inZ: 2.2, inRotY: -2.8, phase: 4.2, outfit: "latex", accent: "#e63973", skin: "#d9a78e", hairColor: "#141215", hairStyle: "ears_buns", role: "crowd" },
+  { id: 20, outX: -4.4, outZ: 0.15, outRotY: 1.55, inX: -0.65, inZ: 2.2, inRotY: 2.8, phase: 5.4, outfit: "denim", accent: "#ff7aa8", skin: "#f7d3c5", hairColor: "#2c1d24", hairStyle: "bob", role: "crowd" },
 ];
 
 const MICHIS = [
