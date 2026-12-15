@@ -322,6 +322,7 @@ function PartyDancer({
   registerAnchor,
   isInDanceFloor,
   isPoleDancer,
+  guestCount,
   lowQuality,
 }: {
   spec: DancerSpec;
@@ -329,6 +330,7 @@ function PartyDancer({
   registerAnchor: (key: string, node: THREE.Object3D | null) => void;
   isInDanceFloor: boolean;
   isPoleDancer: boolean;
+  guestCount: number;
   lowQuality: boolean;
 }) {
   const rootRef = useRef<THREE.Group>(null);
@@ -337,6 +339,11 @@ function PartyDancer({
   const leftArmRef = useRef<THREE.Mesh>(null);
   const rightArmRef = useRef<THREE.Mesh>(null);
   const anchorRef = useRef<THREE.Group>(null);
+  const djStateRef = useRef({
+    lastGuestCount: guestCount,
+    bootedAt: -1,
+    welcomeUntil: -1,
+  });
 
   useEffect(() => {
     if (!labelKey) return;
@@ -364,7 +371,54 @@ function PartyDancer({
     const highEnergy = hasAudio ? music.high / 255 : 0.2;
 
     const isDj = spec.role === "dj";
-    const enthusiastic = isInDanceFloor && !isDj;
+
+    // Kittie (DJ) choreography: greet newly added guests + periodic party hype on the dance floor
+    let djGoalX = spec.inX;
+    let djGoalZ = spec.inZ;
+    let djGoalRotY = spec.inRotY;
+    let djOnFloor = false;
+
+    if (isDj) {
+      const dj = djStateRef.current;
+      if (dj.bootedAt < 0) {
+        dj.bootedAt = t;
+        dj.lastGuestCount = guestCount;
+      } else if (guestCount !== dj.lastGuestCount) {
+        if (guestCount > dj.lastGuestCount && t - dj.bootedAt > 1.8) {
+          dj.welcomeUntil = t + 7.5;
+        }
+        dj.lastGuestCount = guestCount;
+      }
+
+      const isWelcoming = dj.welcomeUntil > t;
+      const hypeCycle = t >= 14 ? (t - 14) % 24 : -1;
+      const isHyping = !isWelcoming && hypeCycle >= 0 && hypeCycle < 6.5;
+
+      if (isWelcoming) {
+        djOnFloor = true;
+        djGoalX = 0.95;
+        djGoalZ = 0.65;
+        djGoalRotY = -0.75;
+      } else if (isHyping) {
+        djOnFloor = true;
+        const spotIdx = Math.floor((t - 14) / 24) % 3;
+        if (spotIdx === 0) {
+          djGoalX = 0.0;
+          djGoalZ = 1.55;
+          djGoalRotY = 0.0;
+        } else if (spotIdx === 1) {
+          djGoalX = -1.05;
+          djGoalZ = 0.95;
+          djGoalRotY = 0.6;
+        } else {
+          djGoalX = 1.05;
+          djGoalZ = 0.95;
+          djGoalRotY = -0.6;
+        }
+      }
+    }
+
+    const enthusiastic = (isInDanceFloor && !isDj) || djOnFloor;
     const speedMult = enthusiastic ? 1.25 : isDj ? 1.05 : 0.72;
     const beatPhase = t * 6.6 * speedMult + spec.phase;
 
@@ -393,10 +447,33 @@ function PartyDancer({
           step
         );
         rootRef.current.rotation.y = -angle + Math.PI * 0.5;
+      } else if (isDj) {
+        const curX = rootRef.current.position.x;
+        const curZ = rootRef.current.position.z;
+        let steerX = djGoalX;
+        let steerZ = djGoalZ;
+
+        // Route around the right side of the DJ booth so Kittie doesn't clip through it
+        if (djGoalZ > -3.6 && curZ < -3.65 && Math.abs(curX) < 1.15) {
+          steerX = 1.28;
+          steerZ = -3.95;
+        } else if (djGoalZ < -4.2 && curZ > -4.25 && Math.abs(curX) < 1.15) {
+          steerX = 1.28;
+          steerZ = -3.95;
+        }
+
+        const step = Math.min(1, delta * 2.4);
+        rootRef.current.position.x = THREE.MathUtils.lerp(curX, steerX, step);
+        rootRef.current.position.z = THREE.MathUtils.lerp(curZ, steerZ, step);
+        rootRef.current.rotation.y = THREE.MathUtils.lerp(
+          rootRef.current.rotation.y,
+          djGoalRotY,
+          step
+        );
       } else {
-        const targetX = isInDanceFloor || isDj ? spec.inX : spec.outX;
-        const targetZ = isInDanceFloor || isDj ? spec.inZ : spec.outZ;
-        const targetRotY = isInDanceFloor || isDj ? spec.inRotY : spec.outRotY;
+        const targetX = isInDanceFloor ? spec.inX : spec.outX;
+        const targetZ = isInDanceFloor ? spec.inZ : spec.outZ;
+        const targetRotY = isInDanceFloor ? spec.inRotY : spec.outRotY;
         const step = Math.min(1, delta * 2.8);
         rootRef.current.position.x = THREE.MathUtils.lerp(
           rootRef.current.position.x,
@@ -611,6 +688,7 @@ function FloatingIslandScene({
   lowQuality,
   onDropQuality,
   assignedDancers,
+  guestCount,
   showLabels,
   registerAnchor,
   anchorsRef,
@@ -620,6 +698,7 @@ function FloatingIslandScene({
   lowQuality: boolean;
   onDropQuality: () => void;
   assignedDancers: AssignedDancer[];
+  guestCount: number;
   showLabels: boolean;
   registerAnchor: (key: string, node: THREE.Object3D | null) => void;
   anchorsRef: MutableRefObject<Map<string, THREE.Object3D>>;
@@ -794,7 +873,7 @@ function FloatingIslandScene({
           <meshStandardMaterial color="#c98099" flatShading />
         </mesh>
 
-        {/* 15 Audio-Reactive Dancers */}
+        {/* Audio-Reactive Dancers */}
         {assignedDancers.map(
           ({ spec, labelKey, isInDanceFloor, isPoleDancer }) => (
             <PartyDancer
@@ -804,6 +883,7 @@ function FloatingIslandScene({
               registerAnchor={registerAnchor}
               isInDanceFloor={isInDanceFloor}
               isPoleDancer={isPoleDancer}
+              guestCount={guestCount}
               lowQuality={lowQuality}
             />
           )
@@ -963,6 +1043,7 @@ export default function CoralPartyIsland({
           lowQuality={lowQuality}
           onDropQuality={() => setAdaptiveLow(true)}
           assignedDancers={assignedDancers}
+          guestCount={guests.length}
           showLabels={showLabels}
           registerAnchor={registerAnchor}
           anchorsRef={anchorsRef}
